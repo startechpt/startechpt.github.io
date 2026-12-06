@@ -429,6 +429,12 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .ordph{flex-direction:column;align-items:center;gap:10px;padding:18px;border-radius:18px;background:radial-gradient(60% 70% at 50% 45%,#2a2114,#0f0e10 75%);border:1px solid var(--line)}
 .ordph img{width:auto;max-width:min(100%,420px);height:auto;max-height:230px;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 </style>
+<script>
+/* ===== Estatísticas Star Tech =====
+   Google Analytics 4 e Microsoft Clarity: cola aqui os códigos quando criares as contas.
+   ga: "G-XXXXXXXXXX"   clarity: "abcdefghij"   (deixa '' para desligar) */
+window.ST_STATS={ga:'',clarity:''};
+</script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -1092,8 +1098,8 @@ function orderInit(){
       (c.acessorios||[]).filter(a=>(it.ac||[]).includes(a.id)).forEach(a=>out.push({kind:'acessorio',key:c.id+'|'+a.id,name:a.pt+' · '+c.name,color:a.cores&&a.cores.length?acCor(a,it.acc,c.id+'|'+a.id):'',price:a.p,qty:1}))});
     return {name:ORDER.nome,phone:ORDER.tel,email:ORDER.mail,address:[ORDER.mor,(ORDER.cp||'')+' '+(ORDER.cid||''),(F('f_dest').selectedOptions[0]||{}).text].filter(Boolean).join(', '),
       notes:ORDER.obs||'',ship:ORDER.env,payment:ORDER.pag,dest:F('f_dest').value,ship_cost:shipCost()||0,weight:totW(),items:out,summary:text().replace(/\*/g,'').slice(0,1500),hp:F('f_hp').value,elapsed:Date.now()-T0}};
-  F('sSend').onclick=async()=>{if(!validate())return;const b=F('sSend');b.disabled=true;b.textContent=T('A enviar…','Sending…');
-    try{const r=await rpc('submit_order_v2',{p:payload()});const tot=eur(Number(r.total));const cob=ORDER.env==='cobranca';const sc=shipCost()||0;
+  const sendOrder=async(wa)=>{if(!validate())return;const b=F(wa?'sWa':'sSend');const w=wa?window.open('','_blank'):null;const waTxt=wa?text():'';b.disabled=true;b.textContent=T('A enviar…','Sending…');
+    try{const r=await rpc('submit_order_v2',{p:Object.assign(payload(),wa?{notes:('[Pedido enviado também por WhatsApp] '+(ORDER.obs||'')).trim()}:{})});if(wa&&w&&!w.closed)w.location.href='https://wa.me/'+C.loja.whatsapp+'?text='+encodeURIComponent('*Referência: '+r.ref+'*\n'+waTxt);const tot=eur(Number(r.total));const cob=ORDER.env==='cobranca';const sc=shipCost()||0;
       const pay=ORDER.pag==='mbway'&&r.mbway?`<li><b>MB WAY</b> ${T('para','to')} <b>${esc(r.mbway)}</b></li>`:ORDER.pag==='transf'&&r.iban?`<li><b>IBAN</b> ${esc(r.iban)}${r.titular?' ('+esc(r.titular)+')':''}</li>`:`${r.mbway?`<li><b>MB WAY</b> ${esc(r.mbway)}</li>`:''}${r.iban?`<li><b>IBAN</b> ${esc(r.iban)}</li>`:''}`;
       ORDER.cart=[];['consola','cor','cap','os','v','o'].forEach(k=>delete ORDER[k]);ORDER.ac=[];ORDER.acc={};ORDER.extras=[];ORDER.jogosA=[];save();
       $('#of').innerHTML=`<div class="box okbox"><div class="okic">✓</div><h3>${T('Pedido recebido!','Order received!')}</h3><p>${T('Referência','Reference')} <b class="ref">${esc(r.ref)}</b> · ${T('total','total')} <b>${tot}</b>${r.preorder?' · <span class="pill">'+T('pré-reserva','pre-order')+'</span>':''}</p>
@@ -1101,9 +1107,10 @@ function orderInit(){
         ${r.preorder?'':`<ul class="paylist">${pay||`<li>${T('Enviamos os dados de pagamento por mensagem.','We will send the payment details by message.')}</li>`}</ul>`}
         <p class="muted small">${T('Vamos confirmar por WhatsApp ou e-mail. Guarda a referência: podes seguir o pedido em','We will confirm via WhatsApp or e-mail. Keep the reference: you can track your order at')} <a href="#seguir">${T('Seguir pedido','Track order')}</a>.</p>
         <div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Acabei de fazer o pedido '+r.ref+'.')}">WhatsApp</a><a class="btn" href="#seguir">${T('Seguir pedido','Track order')}</a></div></div>`;
-      try{localStorage.setItem('st_last_ref',r.ref)}catch(e){}scrollTo(0,0)}
-    catch(e){b.disabled=false;b.textContent=T('Enviar pedido','Send order');done(T('Não foi possível enviar: ','Could not send: ')+e.message+' — '+T('usa o botão WhatsApp.','use the WhatsApp button.'))}};
-  F('sWa').onclick=()=>{if(!validate())return;window.open('https://wa.me/'+C.loja.whatsapp+'?text='+encodeURIComponent(text()),'_blank');done(T('Abrimos o WhatsApp com o teu pedido — só falta carregar em enviar.','We opened WhatsApp with your order — just press send.'))};
+      try{localStorage.setItem('st_last_ref',r.ref)}catch(e){}window.stEv&&stEv('purchase',{transaction_id:r.ref,value:Number(r.total),currency:'EUR',payment_type:ORDER.pag||'',shipping_tier:ORDER.env||''});scrollTo(0,0)}
+    catch(e){b.disabled=false;b.textContent=wa?'WhatsApp':T('Enviar pedido','Send order');if(wa){const u='https://wa.me/'+C.loja.whatsapp+'?text='+encodeURIComponent(waTxt);if(w&&!w.closed)w.location.href=u;else window.open(u,'_blank');done(T('Abrimos o WhatsApp com o teu pedido — só falta carregar em enviar.','We opened WhatsApp with your order — just press send.'))}else{if(w)w.close();done(T('Não foi possível enviar: ','Could not send: ')+e.message+' — '+T('usa o botão WhatsApp.','use the WhatsApp button.'))}}};
+  F('sSend').onclick=()=>sendOrder(false);
+  F('sWa').onclick=()=>sendOrder(true);
   F('sMail').onclick=()=>{if(!validate())return;location.href='mailto:'+C.loja.email+'?subject='+encodeURIComponent('Pedido Star Tech — '+items().map(it=>it.ak?accName(accFind(it.ak)):byId(it.consola).name).join(', '))+'&body='+encodeURIComponent(text().replace(/\*/g,''));done(T('Abrimos o teu e-mail com o pedido — só falta enviar.','We opened your e-mail app with the order — just send it.'))};
   F('sCopy').onclick=async()=>{if(!validate())return;try{await navigator.clipboard.writeText(text().replace(/\*/g,''));done(T('Pedido copiado.','Order copied.'))}catch(e){done(text())}};
 }
@@ -1113,7 +1120,7 @@ function route(){
   const h=(location.hash||'#inicio').slice(1);const app=$('#app');
   $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(h.startsWith('c/')||h==='consolas'?'inicio':h)));
   cmpBar();
-  if(h.startsWith('c/')){const c=byId(h.slice(2));if(!c){location.hash='#inicio';return}document.title=c.name+' · Star Tech';app.innerHTML=consolePage(c);bindConsole(c);shelf(c);scrollTo(0,0);return}
+  if(h.startsWith('c/')){const c=byId(h.slice(2));if(!c){location.hash='#inicio';return}document.title=c.name+' · Star Tech';window.stEv&&stEv('view_item',{currency:'EUR',items:[{item_id:c.id,item_name:c.name}]});app.innerHTML=consolePage(c);bindConsole(c);shelf(c);scrollTo(0,0);return}
   if(h==='pedido'){document.title=T('Pedido','Order')+' · Star Tech';app.innerHTML=orderPage();orderInit();scrollTo(0,0);cmpBar();return}
   if(h==='comparar'){document.title=T('Comparar','Compare')+' · Star Tech';app.innerHTML=comparePage();scrollTo(0,0);cmpBar();return}
   if(h==='guia'){document.title=T('Guia rápido','Quick guide')+' · Star Tech';app.innerHTML=guiaPage();scrollTo(0,0);cmpBar();return}
@@ -1150,5 +1157,32 @@ fetch('data/catalogo.json').then(r=>r.json()).then(d=>{C=d;
   addEventListener('hashchange',route);setLang(LANG);
   rpc('site_stock').then(d=>{STK=d;const h=(location.hash||'').slice(1);if(h!=='pedido'&&h!=='seguir'){const y=scrollY;$('#app').innerHTML='';route();scrollTo(0,y)}}).catch(()=>{})});
 </script>
+<div id="stCk" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:560px;margin:0 auto;background:#17151a;border:1px solid #8a6a2a;border-radius:16px;padding:14px 16px;color:#f4efe6;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)">
+<p style="margin:0 0 10px">Usamos cookies de estatística (Google Analytics e Microsoft Clarity) para perceber como o site é usado e melhorá-lo. Aceitas?</p>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="stCkNo" class="btn sm">Recusar</button><button type="button" id="stCkYes" class="btn gold sm">Aceitar</button></div></div>
+<script>
+{
+const S=window.ST_STATS||{};const Q=[];
+window.stEv=(n,p)=>{try{if(window.gtag)gtag('event',n,p||{});else Q.push([n,p]);if(window.clarity)clarity('event',n)}catch(e){}};
+const load=()=>{
+  if(S.ga){const g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(S.ga);document.head.appendChild(g);
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',S.ga,{send_page_view:false});pv();Q.splice(0).forEach(x=>gtag('event',x[0],x[1]||{}))}
+  if(S.clarity){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",S.clarity)}};
+const pv=()=>{if(!window.gtag)return;const h=(location.hash||'#inicio').slice(1);gtag('event','page_view',{page_title:document.title,page_location:location.origin+location.pathname+'#'+h,page_path:'/'+h})};
+addEventListener('hashchange',()=>setTimeout(pv,50));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-order],#sWa,#sMail,#sSend,.btn.wa,[data-aadd],[data-cmp]');if(!t)return;
+  if(t.dataset.order)stEv('begin_checkout',{items:[{item_id:t.dataset.order}]});
+  else if(t.id==='sWa')stEv('pedido_whatsapp');else if(t.id==='sMail')stEv('pedido_email');else if(t.id==='sSend')stEv('pedido_enviar_click');
+  else if(t.dataset.aadd!=null)stEv('add_to_cart',{items:[{item_id:(t.closest('[data-ak]')||{}).dataset?.ak||''}]});
+  else if(t.dataset.cmp)stEv('comparar',{item_id:t.dataset.cmp});
+  else stEv('whatsapp_click')},true);
+const ck=(()=>{try{return localStorage.getItem('st_ck')}catch(e){return null}})();
+const inClaude=/claude\.ai|claudeusercontent/.test(location.hostname);
+if((S.ga||S.clarity)&&!inClaude){if(ck==='1')load();else if(ck!=='0'){const b=document.getElementById('stCk');b.hidden=false;
+  const set=v=>{try{localStorage.setItem('st_ck',v)}catch(e){}b.hidden=true;if(v==='1')load()};
+  document.getElementById('stCkYes').onclick=()=>set('1');document.getElementById('stCkNo').onclick=()=>set('0')}}
+}
+</script>
 </body>
 </html>
+
