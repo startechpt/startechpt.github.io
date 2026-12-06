@@ -135,6 +135,7 @@ def build(xlsx):
 
 
 diff = []
+OLD_N = {k: v['n'] for k, v in cat['lists'].items()}
 for lid, folder in CARDS.items():
     x = newest(folder)
     if not x: diff.append(f'{lid}: sem Excel em {folder}'); continue
@@ -163,6 +164,11 @@ for c in cat['linux']:
     new = [max(cat['lists'][c['lists'][o][k]]['n'] for o in c['os']) // 100 * 100 for k in ('64', '128')]
     if c.get('jogos') != new:
         diff.append(f'CANVA {c["name"]}: {c.get("jogos")} -> {new}'); c['jogos'] = new
+
+# opções Android (Canva: "3800 jogos retro" / "6700 jogos retro"; Mangmi Air X tem a sua própria página)
+for nome, ids in (('Android (todas as páginas Android menos Mangmi)', ('android-128', 'android-256')), ('Mangmi Air X', ('mangmi-128', 'mangmi-256'))):
+    old = [OLD_N.get(i, 0) // 100 * 100 for i in ids]; new = [cat['lists'][i]['n'] // 100 * 100 for i in ids]
+    if old != new: diff.append(f'CANVA {nome}: {old} -> {new}')
 
 json.dump(cat, open(R + 'data/catalogo.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('\n'.join(diff) if diff else 'Listas sem alterações')
