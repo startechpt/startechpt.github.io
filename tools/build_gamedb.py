@@ -98,3 +98,62 @@ print('FBNeo', len(fbn), 'MAME', len(mame))
 os.makedirs(f'{SITE}/data/g', exist_ok=True)
 json.dump(DB, open(f'{SITE}/data/g/tamanhos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('total', sum(len(v) for v in DB.values()), os.path.getsize(f'{SITE}/data/g/tamanhos.json') // 1024, 'KB')
+
+# ---------- Nintendo Switch: tamanhos da eShop (titledb) + DLC ----------
+# Uso opcional: definir TITLEDB=<pasta do titledb> no ambiente antes de correr.
+TDB = os.environ.get('TITLEDB')
+if TDB and os.path.isdir(TDB):
+    clean = lambda s: re.sub(r'[™®©]', '', s or '').strip()
+    T = {}
+    for f in ('US.en.json', 'GB.en.json'):
+        fn = os.path.join(TDB, f)
+        if not os.path.exists(fn): continue
+        for x in json.load(open(fn, encoding='utf-8')).values():
+            i = (x.get('id') or '').upper()
+            if len(i) == 16 and x.get('size'): T.setdefault(i, x)
+    dlc = {}
+    for i, x in T.items():
+        if not i.endswith('000') and not i.endswith('800'):
+            base = format((int(i, 16) & ~0xFFF) - 0x1000, '016X')
+            s, n = dlc.get(base, (0, 0)); dlc[base] = (s + x['size'], n + 1)
+    sw = {}
+    for i, x in T.items():
+        if not i.endswith('000'): continue
+        name = clean(x.get('name'))
+        k = nk(name)
+        if not k: continue
+        d = x.get('releaseDate'); y = int(str(d)[:4]) if d else None
+        ds, dn = dlc.get(i, (0, 0))
+        if k not in sw or x['size'] > sw[k][1]: sw[k] = [name, x['size'], y, ds, dn]
+    DB['Nintendo Switch'] = sw
+    print('Nintendo Switch', len(sw), 'com DLC:', sum(1 for v in sw.values() if v[4]))
+    json.dump(DB, open(f'{SITE}/data/g/tamanhos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('total', sum(len(v) for v in DB.values()), os.path.getsize(f'{SITE}/data/g/tamanhos.json') // 1024, 'KB')
+
+# ---------- PS Vita: VitaDB (jogo + última atualização + DLC) ----------
+# Uso opcional: VITADB=<ficheiro v.db criado a partir de VitaDB.sql>
+VDB = os.environ.get('VITADB')
+if VDB and os.path.exists(VDB):
+    import sqlite3
+    con = sqlite3.connect(VDB)
+    REG = {'PCSB': 0, 'PCSF': 0, 'PCSE': 1, 'PCSA': 1, 'PCSD': 3, 'PCSG': 3, 'PCSC': 3, 'PCSH': 4}
+    games = con.execute("select a.TITLE_ID,a.NAME,a.CONTENT_ID,p.SIZE,p.C_DATE from Apps a join Pkgs p on p.ID=a.PKG_ID where a.CATEGORY in (1,4) and p.SIZE>0 and a.TITLE_ID like 'PCS%'").fetchall()
+    dlc = {}
+    for tid, s in con.execute("select a.TITLE_ID,p.SIZE from Apps a join Pkgs p on p.ID=a.PKG_ID where a.CATEGORY=101 and p.SIZE>0"):
+        a, n = dlc.get(tid, (0, 0)); dlc[tid] = (a + s, n + 1)
+    upd = {}
+    for cid, v, s in con.execute("select u.CONTENT_ID,u.VERSION,p.SIZE from Updates u join Pkgs p on p.ID=u.PKG_ID where p.SIZE>0"):
+        if cid not in upd or v > upd[cid][0]: upd[cid] = (v, s)
+    vita = {}
+    for tid, name, cid, size, cd in games:
+        name = re.sub(r'[™®©]', '', name or '').strip(); k = nk(name)
+        if not k: continue
+        r = REG.get(tid[:4], 2)
+        y = int(str(cd)[:4]) if cd and str(cd)[:4].isdigit() and 2010 < int(str(cd)[:4]) < 2030 else None
+        ds, dn = dlc.get(tid, (0, 0)); us = upd.get(cid, (0, 0))[1]
+        if k not in vita or r < vita[k][0]:
+            vita[k] = (r, [name, size, y, ds, dn, us])
+    DB['PS Vita'] = {k: v[1] for k, v in vita.items()}
+    print('PS Vita', len(DB['PS Vita']), 'com DLC:', sum(1 for v in DB['PS Vita'].values() if v[4]), 'com atualização:', sum(1 for v in DB['PS Vita'].values() if v[5]))
+    json.dump(DB, open(f'{SITE}/data/g/tamanhos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('total', sum(len(v) for v in DB.values()), os.path.getsize(f'{SITE}/data/g/tamanhos.json') // 1024, 'KB')
