@@ -635,7 +635,7 @@ function guiaPage(){
   </section></div>`}
 function trackPage(){let last='';try{last=localStorage.getItem('st_last_ref')||''}catch(e){}
   return `<div class="wrap"><a class="back" href="#inicio">← ${T('Início','Home')}</a><section class="band" style="max-width:640px"><div class="eyebrow">${T('Encomendas','Orders')}</div><h2>${T('Seguir pedido','Track order')}</h2>
-  <form class="form" id="trk"><div class="box"><div class="fgrid"><div class="in"><label for="t_ref">${T('Referência','Reference')}</label><input id="t_ref" placeholder="ST-XXXXXX" value="${esc(last)}"></div><div class="in"><label for="t_tel">${T('Últimos 4 dígitos do telemóvel','Last 4 digits of your phone')}</label><input id="t_tel" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
+  <form class="form" id="trk" data-clarity-mask="true"><div class="box"><div class="fgrid"><div class="in"><label for="t_ref">${T('Referência','Reference')}</label><input id="t_ref" placeholder="ST-XXXXXX" value="${esc(last)}"></div><div class="in"><label for="t_tel">${T('Últimos 4 dígitos do telemóvel','Last 4 digits of your phone')}</label><input id="t_tel" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
   <div class="acts"><button class="btn gold" type="submit">${T('Ver estado','Check status')}</button></div></div></form><div id="trkr"></div></section></div>`}
 const TRK=[['novo',['Recebido','Received']],['confirmado',['Confirmado','Confirmed']],['pago',['Pago','Paid']],['a_configurar',['A configurar e testar','Being set up & tested']],['enviado',['Enviado','Shipped']],['entregue',['Entregue','Delivered']]];
 document.addEventListener('submit',async e=>{if(e.target.id!=='trk')return;e.preventDefault();const R=$('#trkr');R.innerHTML=`<p class="muted">${T('A procurar…','Searching…')}</p>`;
@@ -991,7 +991,7 @@ function orderPage(){
   return `<div class="wrap"><a class="back" href="${bc?'#c/'+bc.id:'#consolas'}" id="obk">← ${bc?T('Voltar a','Back to')+' '+esc(bc.name):T('Voltar às consolas','Back to consoles')}</a><section class="band" style="padding-top:18px">
   <div class="eyebrow">${T('Balcão','Counter')}</div><h2>${T('Fazer pedido','Place an order')}</h2>
   <p class="muted" style="margin-top:8px;max-width:46em">${T('Preenche tudo e envia por WhatsApp ou e-mail. Respondemos a confirmar disponibilidade, portes e pagamento — nada é cobrado automaticamente.','Fill everything in and send it by WhatsApp or e-mail. We reply to confirm availability, shipping and payment — nothing is charged automatically.')}</p>
-  <form class="form" id="of" novalidate>
+  <form class="form" id="of" novalidate data-clarity-mask="true">
    <div id="f_cart"></div><div class="box"><h3><i>1</i><span id="f_ctit">${T('Consola','Console')}</span></h3><div class="fgrid">
      <div class="in full"><label for="f_c">${T('Modelo','Model')}</label><select id="f_c"><option value="">${T('Escolhe a consola…','Choose the console…')}</option>${groups.map(([g,l])=>`<optgroup label="${g}">${l.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select><div class="err">${T('Escolhe a consola.','Choose the console.')}</div></div>
      <div id="f_dyn" class="full fgrid"></div><div id="f_ph" class="full"></div>
@@ -1146,7 +1146,7 @@ function bindConsole(c){
     cfg.innerHTML=c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);pick();shelf(c)};
   pick();
 }
-function ftUpd(){if(C)$('#ftContact').innerHTML= `<a href="#seguir">${T('Seguir pedido','Track order')}</a> · <a href="#guia">${T('Guia rápido','Quick guide')}</a> · <a href="https://wa.me/${C.loja.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:${C.loja.email}">${C.loja.email}</a> · <a href="${C.loja.instagram}" target="_blank" rel="noopener">Instagram</a>`}
+function ftUpd(){if(C)$('#ftContact').innerHTML= `<a href="#seguir">${T('Seguir pedido','Track order')}</a> · <a href="#guia">${T('Guia rápido','Quick guide')}</a> · <a href="https://wa.me/${C.loja.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:${C.loja.email}">${C.loja.email}</a> · <a href="${C.loja.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="privacidade.html">${T('Privacidade e cookies','Privacy & cookies')}</a>`}
 function setLang(l){LANG=l;ftUpd();try{localStorage.setItem('st_lang',l)}catch(e){}document.documentElement.lang=l==='en'?'en':'pt-PT';$$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
   const nav={nav1:['Consolas','Consoles'],nav2:['Como funciona','How it works'],nav3:['Pedido','Order'],nav4:['Escolher','Help me choose']};$$('[data-t]').forEach(a=>a.textContent=T(...nav[a.dataset.t]));
   $('#ftNote').textContent=T('Listas atualizadas a ','Lists updated on ')+new Date(C.atualizado).toLocaleDateString(l==='en'?'en-GB':'pt-PT',{day:'numeric',month:'long',year:'numeric'})+T('. Tamanhos e espaço livre são aproximados.','. Sizes and free space are approximate.');
@@ -1158,7 +1158,7 @@ fetch('data/catalogo.json').then(r=>r.json()).then(d=>{C=d;
   rpc('site_stock').then(d=>{STK=d;const h=(location.hash||'').slice(1);if(h!=='pedido'&&h!=='seguir'){const y=scrollY;$('#app').innerHTML='';route();scrollTo(0,y)}}).catch(()=>{})});
 </script>
 <div id="stCk" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:560px;margin:0 auto;background:#17151a;border:1px solid #8a6a2a;border-radius:16px;padding:14px 16px;color:#f4efe6;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)">
-<p style="margin:0 0 10px">Usamos cookies de estatística (Google Analytics e Microsoft Clarity) para perceber como o site é usado e melhorá-lo. Aceitas?</p>
+<p style="margin:0 0 10px">Usamos cookies de estatística (Google Analytics e Microsoft Clarity) para perceber como o site é usado e melhorá-lo. Aceitas? <a href="privacidade.html" style="color:#f1d48b">Saber mais</a></p>
 <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="stCkNo" class="btn sm">Recusar</button><button type="button" id="stCkYes" class="btn gold sm">Aceitar</button></div></div>
 <script>
 {
