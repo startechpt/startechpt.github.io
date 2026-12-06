@@ -889,7 +889,9 @@ function bindPicker(root,o,onchange){
   $('[data-dlx]',pk).onclick=()=>dlXlsx(o.id);const more=$('[data-more]',pk);if(more)more.onclick=()=>{collect();const cur=$$('[data-pn]',pk).length;const a=ORDER.jogosA||[];while(a.length<Math.min(o.escolha,cur+10))a.push({n:'',p:''});ORDER.jogosA=a;save();re();};
   $('[data-imp]',pk).onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=$('[data-msg]',pk);try{let rows=[];
       if(/\.xlsx$/i.test(f.name)){const a=await readXlsx(await f.arrayBuffer());
-        for(const r of a){if(typeof r[0]==='number'&&r[1])rows.push({n:String(r[1]).trim(),p:String(r[2]||'').trim()});else if(typeof r[0]!=='number'&&r[0]&&!/nome|nº|star tech|máximo|escreve|se a lista/i.test(String(r[0]))&&a[0]!==r)rows.push({n:String(r[0]).trim(),p:String(r[1]||'').trim()})}}
+        const hi=a.findIndex(r=>r&&r.some(v=>/^plataforma/i.test(String(v||'')))&&r.some(v=>/^nome/i.test(String(v||''))));
+        if(hi>=0){const ip=a[hi].findIndex(v=>/^plataforma/i.test(String(v||''))),inm=a[hi].findIndex(v=>/^nome/i.test(String(v||'')));for(const r of a.slice(hi+1)){if(r&&typeof r[0]==='number'&&r[inm])rows.push({n:String(r[inm]).trim(),p:String(r[ip]||'').trim()})}}
+        else for(const r of a){if(typeof r[0]==='number'&&r[1])rows.push({n:String(r[1]).trim(),p:String(r[2]||'').trim()});else if(typeof r[0]!=='number'&&r[0]&&!/nome|nº|star tech|máximo|escreve|se a lista/i.test(String(r[0]))&&a[0]!==r)rows.push({n:String(r[0]).trim(),p:String(r[1]||'').trim()})}}
       else{rows=(await f.text()).split(/\r?\n/).map(l=>l.split(/[;\t,]/)).filter(x=>x[0]&&x[0].trim()).map(x=>({n:x[0].trim(),p:(x[1]||'').trim()}))}
       const total=rows.length;rows=rows.slice(0,o.escolha);ORDER.jogosA=rows;ORDER.jogosOpt=o.id;save();re();
       $('[data-msg]',host).textContent=total>o.escolha?T(`O ficheiro tinha ${total} jogos; ficaram os primeiros ${o.escolha} (limite da opção ${o.id}).`,`The file had ${total} games; kept the first ${o.escolha} (option ${o.id} limit).`):T(`${total} jogos importados.`,`${total} games imported.`);
@@ -905,7 +907,7 @@ async function readXlsx(buf){const u=new Uint8Array(buf),dv=new DataView(buf);le
  const X=t=>new DOMParser().parseFromString(t,'application/xml');const ss=[];const sst=await get('xl/sharedStrings.xml');if(sst)X(sst).querySelectorAll('si').forEach(si=>ss.push([...si.querySelectorAll('t')].map(t=>t.textContent).join('')));
  const sh=await get('xl/worksheets/sheet1.xml');if(!sh)throw 'sheet';const rows=[];X(sh).querySelectorAll('row').forEach(r=>{const a=[];r.querySelectorAll('c').forEach(c=>{const ref=c.getAttribute('r')||'';const col=ref.replace(/\d/g,'').split('').reduce((s,ch)=>s*26+ch.charCodeAt(0)-64,0)-1;const t=c.getAttribute('t');const v=c.querySelector('v');let val=t==='s'?ss[+v?.textContent]:t==='inlineStr'?c.querySelector('is')?.textContent:v?.textContent;if(val!=null&&t!=='s'&&t!=='inlineStr'&&t!=='str'&&!isNaN(val))val=+val;a[col]=val});rows.push(a)});return rows}
 
-async function dlXlsx(id){const d=await fetch('data/xlsx.json').then(r=>r.json());const b=Uint8Array.from(atob(d[id]),c=>c.charCodeAt(0));const fn='StarTech-jogos-opcao-'+id+'.xlsx';const blob=new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+async function dlXlsx(id){const fn='StarTech-jogos-opcao-'+id+'.xlsx';const b=await fetch('xlsx/'+fn).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});const blob=new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:fn,data:blob});return}}catch(e){return}}
  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},500)}
 /* ---------- estante ---------- */
