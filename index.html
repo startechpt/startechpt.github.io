@@ -659,6 +659,24 @@ function trackPage(){let last='';try{last=localStorage.getItem('st_last_ref')||'
   return `<div class="wrap"><a class="back" href="#inicio">← ${T('Início','Home')}</a><section class="band" style="max-width:640px"><div class="eyebrow">${T('Encomendas','Orders')}</div><h2>${T('Seguir pedido','Track order')}</h2>
   <form class="form" id="trk" data-clarity-mask="true"><div class="box"><div class="fgrid"><div class="in"><label for="t_ref">${T('Referência','Reference')}</label><input id="t_ref" placeholder="ST-XXXXXX" value="${esc(last)}"></div><div class="in"><label for="t_tel">${T('Últimos 4 dígitos do telemóvel','Last 4 digits of your phone')}</label><input id="t_tel" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
   <div class="acts"><button class="btn gold" type="submit">${T('Ver estado','Check status')}</button></div></div></form><div id="trkr"></div></section></div>`}
+async function pubOrder(tok){const B=$('#pub');let r;try{r=await rpc('order_public',{p_token:tok})}catch(e){r=null}
+  if(!r||!r.ok){B.innerHTML=`<h2>${T('Pedido não encontrado','Order not found')}</h2><p class="muted">${T('Confirma o link que te enviámos ou fala connosco por WhatsApp.','Check the link we sent you or talk to us on WhatsApp.')}</p>`;return}
+  const pg=r.pay||{};const mbw=pg.mbway||'912 713 922',ibn=pg.iban||'PT50 0035 0205 0001 0461 6009 3';const cp=v=>`<button type="button" class="btn sm" data-copy="${esc(String(v).replace(/\s/g,''))}">${T('Copiar','Copy')}</button>`;
+  const SH={maos_faro:T('Entrega em mãos (Faro)','Hand delivery (Faro)'),registado:T('Correio registado','Registered mail'),expresso:T('Correio expresso','Express mail'),cobranca:T('À cobrança','Cash on delivery')};
+  const its=(r.items||[]).map(i=>`<div class="rr"><span><b>${i.qty>1?i.qty+'× ':''}${esc(i.name)}</b>${i.color?`<small>${esc(i.color)}</small>`:''}${i.desc?`<small>${esc(i.desc).replace(/\n/g,' · ')}</small>`:''}</span><b class="rv">${eur(Number(i.price)*(i.qty||1))}</b></div>`).join('');
+  const st=r.status==='contactado'?'novo':r.status;const idx=TRK.findIndex(x=>x[0]===st);const done=['pago','a_configurar','enviado','entregue'].includes(r.status);const conf=!!r.confirmed_at||idx>=1;
+  const cob=r.ship_method==='cobranca';const pay=r.payment==='maos'?`<li>${T('Pagamento em dinheiro na entrega.','Cash payment on delivery.')}</li>`:`<li><span><b>${T('Valor a pagar','Amount to pay')}:</b> ${cob?eur(Number(r.ship_cost||0))+' <span class="muted">('+T('só os portes','shipping only')+')</span>':eur(Number(r.total||0))}</span></li>`+(r.payment!=='transferencia'?`<li><span><b>MB WAY:</b> ${esc(mbw)} <span class="muted">(Dário Dias – Star Tech)</span></span>${cp(mbw)}</li>`:'')+(r.payment!=='mbway'?`<li><span><b>IBAN:</b> ${esc(ibn)} <span class="muted">(Dário Dias)</span></span>${cp(ibn)}</li>`:'')+`<li class="muted small">${T('Na descrição do pagamento indica a referência','In the payment description write the reference')} <b>${esc(r.ref)}</b></li>`;
+  B.innerHTML=`<div class="eyebrow">${T('Pedido','Order')} ${esc(r.ref)}</div><h2>${T('Olá','Hi')} ${esc(r.first_name||'')}!</h2>
+  <div class="res" style="margin-top:14px"><h3 style="margin-bottom:8px">${T('Resumo do pedido','Order summary')}</h3>${its}
+   ${r.ship_cost!=null?`<div class="rr"><span><b>${esc(SH[r.ship_method||r.delivery]||'')}</b></span><b class="rv">${Number(r.ship_cost)?eur(Number(r.ship_cost)):T('grátis','free')}</b></div>`:''}
+   <div class="rr rt"><span><b>Total</b></span><b class="rv">${eur(Number(r.total||0))}</b></div></div>
+  ${r.status==='cancelado'?`<p class="esgnote" style="margin-top:14px">${T('Este pedido foi cancelado.','This order was cancelled.')}</p>`:`<ol class="tl" style="margin-top:16px">${TRK.map((x,i)=>`<li class="${i<=idx?'on':''}"><b>${T(...x[1])}</b></li>`).join('')}</ol>`}
+  ${r.status==='cancelado'?'':done?`<p class="okbox" style="margin-top:14px">✓ ${T('Pagamento recebido. Obrigado!','Payment received. Thank you!')}</p>`:`
+   <div class="box" style="margin-top:14px">${conf?`<p><b>✓ ${T('Pedido confirmado.','Order confirmed.')}</b> ${T('Falta só o pagamento:','Only the payment is missing:')}</p>`:`<p>${T('Confirma que está tudo certo e faz o pagamento:','Check that everything is right and make the payment:')}</p><div class="acts"><button class="btn gold" id="pubOk">${T('Confirmo o pedido','I confirm the order')}</button></div>`}
+   <ul class="paylist" style="margin-top:10px">${pay}</ul></div>`}
+  ${r.tracking?`<p style="margin-top:12px">${T('Código CTT','CTT tracking')}: <b>${esc(r.tracking)}</b></p>`:''}
+  <div class="acts" style="margin-top:14px"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Sobre o pedido '+r.ref+':')}">WhatsApp</a></div>`;
+  const ok=$('#pubOk');if(ok)ok.onclick=async()=>{ok.disabled=true;try{await rpc('order_confirm',{p_token:tok})}catch(e){}pubOrder(tok)}}
 const TRK=[['novo',['Recebido','Received']],['confirmado',['Confirmado','Confirmed']],['pago',['Pago','Paid']],['a_configurar',['A configurar e testar','Being set up & tested']],['enviado',['Enviado','Shipped']],['entregue',['Entregue','Delivered']]];
 document.addEventListener('submit',async e=>{if(e.target.id!=='trk')return;e.preventDefault();const R=$('#trkr');R.innerHTML=`<p class="muted">${T('A procurar…','Searching…')}</p>`;
   try{const r=await rpc('order_track',{p_ref:$('#t_ref').value,p_phone4:$('#t_tel').value});if(!r||!r.ok){R.innerHTML=`<p class="esgnote">${T('Não encontrámos esse pedido. Confirma a referência e os 4 dígitos.','We could not find that order. Check the reference and the 4 digits.')}</p>`;return}
@@ -1147,7 +1165,7 @@ function orderInit(){
   const payload=()=>{collect();const its=items();const out=[];
     its.forEach(it=>{if(it.ak){const r=accFind(it.ak);if(r)out.push({kind:'acessorio',key:it.ak,name:accName(r),color:it.cor||'',price:r.a.p,qty:it.qty||1});return}
       const c=byId(it.consola);if(!c)return;const L=itemLines(it).slice(1).filter(l=>!/^Preço:|^Acessórios:|^Cor:/.test(l));
-      out.push({kind:'consola',site_id:c.id,name:c.name,color:it.cor||'',desc:L.join('\n'),price:itemPrice({...it,ac:[]}),qty:1});
+      const xo=c.tipo==='android'?getOpt(it.o||'0',c):null;out.push({kind:'consola',site_id:c.id,name:c.name,color:it.cor||'',desc:L.join('\n'),price:itemPrice({...it,ac:[]}),qty:1,tipo:c.tipo,...(c.tipo==='linux'?{cap:String(it.cap||'128'),os:it.os||c.os[0]}:{v:(c.variantes[+(it.v||0)]||{}).n||'',opt:xo&&xo.id!=='0'?xo.id:'',sd:xo&&xo.cap?String(xo.cap):''})});
       (c.acessorios||[]).filter(a=>(it.ac||[]).includes(a.id)).forEach(a=>out.push({kind:'acessorio',key:c.id+'|'+a.id,name:a.pt+' · '+c.name,color:a.cores&&a.cores.length?acCor(a,it.acc,c.id+'|'+a.id):'',price:a.p,qty:1}))});
     return {name:ORDER.nome,phone:ORDER.tel,email:ORDER.mail,address:[ORDER.mor,(ORDER.cp||'')+' '+(ORDER.cid||''),(F('f_dest').selectedOptions[0]||{}).text].filter(Boolean).join(', '),
       notes:ORDER.obs||'',ship:ORDER.env,payment:ORDER.pag,dest:F('f_dest').value,ship_cost:shipCost()||0,weight:totW(),items:out,summary:text().replace(/\*/g,'').slice(0,1500),hp:F('f_hp').value,elapsed:Date.now()-T0}};
@@ -1181,6 +1199,7 @@ function route(){
   if(h==='pedido'){document.title=T('Pedido','Order')+' · Star Tech';app.innerHTML=orderPage();orderInit();scrollTo(0,0);cmpBar();return}
   if(h==='comparar'){document.title=T('Comparar','Compare')+' · Star Tech';app.innerHTML=comparePage();scrollTo(0,0);cmpBar();return}
   if(h==='guia'){document.title=T('Guia rápido','Quick guide')+' · Star Tech';app.innerHTML=guiaPage();scrollTo(0,0);cmpBar();return}
+  if(h.startsWith('p/')){document.title=T('O teu pedido','Your order')+' · Star Tech';app.innerHTML=`<div class="wrap"><section class="band" style="max-width:680px" id="pub"><p class="muted">${T('A carregar…','Loading…')}</p></section></div>`;pubOrder(h.slice(2));scrollTo(0,0);cmpBar();return}
   if(h==='seguir'){document.title=T('Seguir pedido','Track order')+' · Star Tech';app.innerHTML=trackPage();scrollTo(0,0);cmpBar();return}
   if(h==='acessorios'){document.title=T('Acessórios','Accessories')+' · Star Tech';app.innerHTML=accPage();scrollTo(0,0);cmpBar();return}
   if(h==='ajuda'){document.title=T('Escolher consola','Choose a console')+' · Star Tech';app.innerHTML=quizPage();scrollTo(0,0);cmpBar();return}
@@ -1212,7 +1231,17 @@ fetch('data/catalogo.json').then(r=>r.json()).then(d=>{C=d;
   $('#waTop').href='https://wa.me/'+C.loja.whatsapp;
   $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   addEventListener('hashchange',route);setLang(LANG);
-  rpc('site_stock').then(d=>{STK=d;const h=(location.hash||'').slice(1);if(h!=='pedido'&&h!=='seguir'){const y=scrollY;$('#app').innerHTML='';route();scrollTo(0,y)}}).catch(()=>{})});
+  const redraw=()=>{const h=(location.hash||'').slice(1);if(h!=='pedido'&&h!=='seguir'&&!h.startsWith('p/')){const y=scrollY;$('#app').innerHTML='';route();scrollTo(0,y)}};
+  rpc('site_stock').then(d=>{STK=d;redraw()}).catch(()=>{});
+  rpc('site_prices').then(d=>{if(applyPrices(d))redraw()}).catch(()=>{})});
+/* Preços editados na app (Supabase) por cima do catalogo.json: a app é a base dos preços. */
+function applyPrices(P){if(!P)return false;let n=0;const num=v=>{const x=Number(v);return Number.isFinite(x)&&x>0?x:null};
+  (C.linux||[]).forEach(c=>{const p=(P.linux||{})[c.id];if(p)['64','128'].forEach(k=>{const v=num(p[k]);if(v!=null&&c.precos&&c.precos[k]!==v){c.precos[k]=v;n++}})});
+  (C.android||[]).forEach(c=>{const p=(P.android||{})[c.id];if(!p)return;const vs=p.v||[];if(vs.length===c.variantes.length)vs.forEach((v,i)=>{v=num(v);if(v!=null&&c.variantes[i].p!==v){c.variantes[i].p=v;n++}})});
+  const acc=P.acc||{};(C.linux||[]).concat(C.android||[]).forEach(c=>(c.acessorios||[]).forEach(a=>{const v=num(acc[c.id+'|'+a.id]);if(v!=null&&a.p!==v){a.p=v;n++}}));
+  (C.avulsos||[]).forEach(a=>{const v=num(acc['avulso|'+a.id]);if(v!=null&&a.p!==v){a.p=v;n++}});
+  (C.opcoes||[]).forEach(o=>{const v=num((P.opcoes||{})[o.id]);if(v!=null&&o.p!==v){o.p=v;n++}});
+  return n>0}
 </script>
 <div id="stCk" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:560px;margin:0 auto;background:#17151a;border:1px solid #8a6a2a;border-radius:16px;padding:14px 16px;color:#f4efe6;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)">
 <p style="margin:0 0 10px">Usamos cookies de estatística (Google Analytics e Microsoft Clarity) para perceber como o site é usado e melhorá-lo. Aceitas? <a href="privacidade.html" style="color:#f1d48b">Saber mais</a></p>
