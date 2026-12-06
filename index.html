@@ -444,7 +444,8 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .res .rx{background:#0f0e10;border-radius:10px}
 .res .rv{font-family:"Chakra Petch",sans-serif;color:var(--gold2);white-space:nowrap;padding-left:18px;min-width:78px;text-align:right}
 .res img.rimg{background:radial-gradient(70% 70% at 50% 50%,#f4f1eb,#d9d4cb);border-radius:10px;padding:4px;box-sizing:border-box}
-.res .rimg.lt{background:#f6f4f0}
+.res .rimg.lt{background-color:#f6f4f0;border-radius:10px}
+.res .spr2{background-repeat:no-repeat}
 .xwarn{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid #6b5420;background:rgba(214,173,85,.10);font-size:14px;color:var(--ink)}
 .res .rt{border-bottom:0}.res .rt .rv{font-size:22px}
 .paylist li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -768,10 +769,13 @@ function androidGrid(){return `<p class="muted" style="margin-top:14px">${T('Pre
   <h3 style="margin-top:40px">${T('Opções de configuração Android','Android setup options')}</h3>
   <p class="muted small" style="margin-top:6px">${T('Somam ao preço da consola. Inclui emuladores + front-end (ES-DE ou Cocoon). MicroSD Samsung Evo Plus.','Added to the console price. Includes emulators + front-end (ES-DE or Cocoon). Samsung Evo Plus microSD.')}</p>
   <div class="optgrid">${C.opcoes.map(o=>getOpt(o.id,null)).map(o=>`<div class="opt"><div class="l"><span class="k">${o.id}</span><b>${esc(optN(o))}</b><span class="pp">+${eur(o.p)}</span></div><span class="muted small">${esc(optT(o))}</span></div>`).join('')}</div>${shipHTML()}`}
-const SDI={k64:1,k128:1,s128:1,s256:1,s512:1,s1000:1};
-const sdImg=(cap,brand)=>{const sam=/samsung/i.test(brand);const k=(sam?'s':'k')+(+cap);return SDI[k]?`<img class="rimg lt" src="img/sd/sd-${sam?'samsung':'kioxia'}-${+cap}.webp" alt="MicroSD ${sam?'Samsung EVO Plus':'Kioxia Exceria G2'} ${+cap>=1000?'1TB':cap+'GB'}">`:sdSvg(cap,brand)};
-const BOLSA={r36s:'bolsa-r36s',r36h:'bolsa-r36s','miyoo-mini-plus':'bolsa-miyoo-mini-plus','rg35xx-plus':'bolsa-avulso-rg35xx','rg35xx-pro':'bolsa-avulso-rg35xx','rg40xx-v':'bolsa-avulso-rg35xx','trimui-brick':'bolsa-trimui-brick','trimui-smart-pro':'bolsa-trimui-smart-pro','rg-cubexx':'bolsa-anbernic-h','rg40xx-h':'bolsa-anbernic-h','rg35xx-sp':'bolsa-anbernic-sp','rg-sp':'bolsa-anbernic-sp','miyoo-flip':'bolsa-anbernic-sp','rg-ds-plus':'bolsa-rg-ds'};
-const bolsaImg=c=>BOLSA[c.id]?`<img class="rimg lt" src="ac/${BOLSA[c.id]}.webp" alt="">`:'<i class="rimg rx">🎒</i>';
+// fotos reais (uma imagem com várias, para poupar ficheiros): microSD e bolsas
+const SDI=['k64','k128','s128','s256','s512','s1000'];
+const spr=(f,n,i,alt)=>`<i class="rimg lt spr2" role="img" aria-label="${alt}" style="background-image:url(img/${f}.webp);background-size:${n*100}% 100%;background-position:${n>1?i/(n-1)*100:0}% 0"></i>`;
+const sdImg=(cap,brand)=>{const sam=/samsung/i.test(brand);const i=SDI.indexOf((sam?'s':'k')+(+cap));return i<0?sdSvg(cap,brand):spr('sd',SDI.length,i,`MicroSD ${sam?'Samsung EVO Plus':'Kioxia Exceria G2'} ${+cap>=1000?'1TB':cap+'GB'}`)};
+const BOLSAS=['r36s','miyoo-mini-plus','rg35xx','trimui-brick','trimui-smart-pro','anbernic-h','anbernic-sp','rg-ds'];
+const BOLSA={r36s:0,r36h:0,'miyoo-mini-plus':1,'rg35xx-plus':2,'rg35xx-pro':2,'rg40xx-v':2,'trimui-brick':3,'trimui-smart-pro':4,'rg-cubexx':5,'rg40xx-h':5,'rg35xx-sp':6,'rg-sp':6,'miyoo-flip':6,'rg-ds-plus':7};
+const bolsaImg=c=>c.id in BOLSA?spr('bolsas',BOLSAS.length,BOLSA[c.id],T('Bolsa de armazenamento','Storage pouch')):'<i class="rimg rx">🎒</i>';
 const sdSvg=(cap,brand)=>{const g=+cap>=1000?'1TB':cap+'GB';const sam=/samsung/i.test(brand);return `<svg class="rimg" viewBox="0 0 64 48" role="img" aria-label="MicroSD ${g}"><path d="M20 4h26l6 6v34a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V24l-2-3V8a4 4 0 0 1 4-4z" fill="${sam?'#e9e6df':'#20252e'}" stroke="${sam?'#c9c3b6':'#3b4352'}"/><rect x="22" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="27" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="32" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="37" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="22" y="${sam?26:28}" width="28" height="${sam?8:0}" fill="#d83a3a"/><text x="35" y="${sam?24:26}" font-size="6" text-anchor="middle" fill="${sam?'#333':'#dfe6f2'}" font-family="Arial,sans-serif" font-weight="700">${sam?'EVO Plus':'KIOXIA'}</text><text x="35" y="${sam?40:39}" font-size="9" text-anchor="middle" fill="${sam?'#222':'#fff'}" font-family="Arial,sans-serif" font-weight="700">${g}</text></svg>`};
 const shipHTML=()=>{const a=C.portes.cont.pesado,b=C.portes.ilhas.pesado;return `<p class="muted small" style="margin-top:18px">${T('Portes Android — Continente:','Android shipping — mainland:')} ${a.map(p=>T(p.pt,p.en).toLowerCase()+' '+eur(p.p)).join(' · ')}. ${T('Açores e Madeira:','Azores and Madeira:')} ${b.map(p=>T(p.pt,p.en).toLowerCase()+' '+eur(p.p)).join(' · ')}.</p>`};
 const EMB=()=>C.embalagem!=null?C.embalagem:50;
