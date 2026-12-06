@@ -890,7 +890,7 @@ function bindPicker(root,o,onchange){
   $('[data-imp]',pk).onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=$('[data-msg]',pk);try{let rows=[];
       if(/\.xlsx$/i.test(f.name)){const a=await readXlsx(await f.arrayBuffer());
         const hi=a.findIndex(r=>r&&r.some(v=>/^plataforma/i.test(String(v||'')))&&r.some(v=>/^nome/i.test(String(v||''))));
-        if(hi>=0){const ip=a[hi].findIndex(v=>/^plataforma/i.test(String(v||''))),inm=a[hi].findIndex(v=>/^nome/i.test(String(v||'')));for(const r of a.slice(hi+1)){if(r&&typeof r[0]==='number'&&r[inm])rows.push({n:String(r[inm]).trim(),p:String(r[ip]||'').trim()})}}
+        if(hi>=0){const ip=a[hi].findIndex(v=>/^plataforma/i.test(String(v||''))),inm=a[hi].findIndex(v=>/^nome/i.test(String(v||'')));for(const r of a.slice(hi+1)){if(r&&typeof r[0]==='number'&&r[inm]){let n=String(r[inm]).trim(),pl=String(r[ip]||'').trim();if(pl==='?')pl='';const k=n.lastIndexOf(' · ');if(k>0){if(!pl)pl=n.slice(k+3).trim();n=n.slice(0,k).trim()}rows.push({n,p:pl})}}}
         else for(const r of a){if(typeof r[0]==='number'&&r[1])rows.push({n:String(r[1]).trim(),p:String(r[2]||'').trim()});else if(typeof r[0]!=='number'&&r[0]&&!/nome|nº|star tech|máximo|escreve|se a lista/i.test(String(r[0]))&&a[0]!==r)rows.push({n:String(r[0]).trim(),p:String(r[1]||'').trim()})}}
       else{rows=(await f.text()).split(/\r?\n/).map(l=>l.split(/[;\t,]/)).filter(x=>x[0]&&x[0].trim()).map(x=>({n:x[0].trim(),p:(x[1]||'').trim()}))}
       const total=rows.length;rows=rows.slice(0,o.escolha);ORDER.jogosA=rows;ORDER.jogosOpt=o.id;save();re();
