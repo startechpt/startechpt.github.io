@@ -88,7 +88,7 @@ def build(o):
                 + (f" · + {nb} jogos base já incluídos (aba «Jogos incluídos»)" if nb else " · não inclui jogos base"))
     ws['B3'] = "Como preencher: na coluna «Nome do jogo» escreve parte do nome (ex.: mario ou zelda) e carrega Enter. Depois abre a seta ▼ da célula e escolhe o jogo."
     ws['B4'] = "A plataforma, o tamanho e o ano aparecem sozinhos" + (", e «Já incluído?» avisa se o jogo já vem nos jogos base." if nb else ".") + " A aba «Todos os jogos» tem a lista completa, com filtros."
-    ws['B5'] = "Tamanho = ficheiro real (ROM/ISO); no cartão pode ocupar menos se estiver comprimido. Switch e PS Vita: jogo + última atualização (só Vita) + todos os DLC; o total soma tudo. «—» = desconhecido. No fim, importa o ficheiro no site ou envia-o com o pedido."
+    ws['B5'] = "Tamanho = ficheiro real (ROM/ISO); no cartão pode ocupar menos se estiver comprimido. Switch e PS Vita: jogo + última atualização + todos os DLC; o total soma tudo. «—» = desconhecido. No fim, importa o ficheiro no site ou envia-o com o pedido."
     H = 7
     heads = ['Nº', 'Nome do jogo', 'Plataforma', 'Tamanho', 'Ano', 'Já incluído?' if nb else '', 'Observações (versão, região, idioma…)']
     for i, h in enumerate(heads, 1):

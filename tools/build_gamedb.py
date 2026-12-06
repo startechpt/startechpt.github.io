@@ -116,6 +116,19 @@ if TDB and os.path.isdir(TDB):
         if not i.endswith('000') and not i.endswith('800'):
             base = format((int(i, 16) & ~0xFFF) - 0x1000, '016X')
             s, n = dlc.get(base, (0, 0)); dlc[base] = (s + x['size'], n + 1)
+    # tamanho da última atualização = soma das partes (NCA) da versão mais recente do título ...800
+    upd = {}
+    try:
+        cn = json.load(open(os.path.join(TDB, 'cnmts.json'), encoding='utf-8'))
+        nc = json.load(open(os.path.join(TDB, 'ncas.json'), encoding='utf-8'))
+        for tid, vers in cn.items():
+            if not tid.lower().endswith('800') or not vers: continue
+            last = vers[max(vers, key=lambda v: int(v))]
+            s = sum((nc.get(e.get('ncaId')) or {}).get('size') or 0 for e in last.get('contentEntries', []))
+            if s: upd[tid.upper()[:-3] + '000'] = s
+        del cn, nc
+    except FileNotFoundError:
+        pass
     sw = {}
     for i, x in T.items():
         if not i.endswith('000'): continue
@@ -124,9 +137,9 @@ if TDB and os.path.isdir(TDB):
         if not k: continue
         d = x.get('releaseDate'); y = int(str(d)[:4]) if d else None
         ds, dn = dlc.get(i, (0, 0))
-        if k not in sw or x['size'] > sw[k][1]: sw[k] = [name, x['size'], y, ds, dn]
+        if k not in sw or x['size'] > sw[k][1]: sw[k] = [name, x['size'], y, ds, dn, upd.get(i, 0)]
     DB['Nintendo Switch'] = sw
-    print('Nintendo Switch', len(sw), 'com DLC:', sum(1 for v in sw.values() if v[4]))
+    print('Nintendo Switch', len(sw), 'com DLC:', sum(1 for v in sw.values() if v[4]), 'com atualização:', sum(1 for v in sw.values() if v[5]))
     json.dump(DB, open(f'{SITE}/data/g/tamanhos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('total', sum(len(v) for v in DB.values()), os.path.getsize(f'{SITE}/data/g/tamanhos.json') // 1024, 'KB')
 
