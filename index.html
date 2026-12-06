@@ -77,13 +77,21 @@ nav a:hover,nav a.on{color:var(--ink);background:var(--card)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin-top:22px}
 .cc{position:relative;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
 .cc:hover{border-color:var(--gold3);transform:translateY(-2px)}
-.cc .ph{height:170px;display:grid;place-items:center;background:radial-gradient(60% 70% at 50% 50%,#2a2217,transparent 72%);border-radius:14px}
+.cc .ph{height:170px;display:grid;place-items:center;background:radial-gradient(54% 66% at 50% 52%,#b0a699 0%,#6c6359 34%,#2a262c 70%,transparent 94%);border-radius:14px}
 .cc .ph img{max-height:150px;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
 .cc .brandl{font-size:13px;color:var(--mute)}
 .cc h3{font-size:21px}
 .cc .price{font:700 22px "Chakra Petch",sans-serif;color:var(--gold2)}
 .cc .price small{font:500 13px Inter;color:var(--mute)}
 .cc .chips{display:flex;gap:6px;flex-wrap:wrap}
+.pv1{margin-top:auto}
+.pmore{font-size:12.5px;color:var(--gold);line-height:1.35;padding-top:2px}
+.pv1{border-top:1px solid var(--line)}
+.pv1>div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.pv1>div:last-child{border-bottom:0;padding-bottom:0}
+.pv1 .cap{font:600 12px Inter;padding:3px 8px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.pv1 .j{font-size:13px;color:var(--mute)}
+.pv1 b{font:700 20px "Chakra Petch",sans-serif;color:var(--gold2);white-space:nowrap}
 .cc .soon{position:absolute;top:12px;right:12px}
 .noph{width:130px;height:110px;border:2px dashed var(--gold3);border-radius:18px;display:grid;place-items:center;color:var(--gold3);font:600 14px "Chakra Petch"}
 /* tabela opções */
@@ -99,7 +107,7 @@ label.opt input{position:absolute;opacity:0;pointer-events:none}
 /* página da consola */
 .back{display:inline-flex;gap:6px;margin-top:22px;color:var(--mute);text-decoration:none}
 .chead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start;padding:18px 0 8px}
-.chead .ph{border-radius:24px;border:1px solid var(--line);background:radial-gradient(60% 60% at 50% 48%,#2c2316,#0f0d10 75%);display:grid;place-items:center;min-height:300px;padding:20px;position:sticky;top:84px}
+.chead .ph{border-radius:24px;border:1px solid var(--line);background:radial-gradient(50% 56% at 50% 48%,#b0a699 0%,#6c6359 36%,#161418 80%);display:grid;place-items:center;min-height:300px;padding:20px;position:sticky;top:84px}
 .chead .ph img{max-width:90%;max-height:280px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
 @media(max-width:820px){.chead{grid-template-columns:1fr}.chead .ph{position:static;min-height:220px}.chead .ph img{max-height:200px}}
 .field{margin-top:18px}
@@ -240,7 +248,7 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .ac{position:relative;display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg2);cursor:pointer}
 .ac.on{border-color:var(--gold);background:#1d1910}
 .ac input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.ac img{width:64px;height:48px;object-fit:contain;flex:none}
+.ac img{width:64px;height:48px;object-fit:contain;flex:none;background:radial-gradient(70% 70% at 50% 50%,#f4f1eb,#d9d4cb);border-radius:10px;padding:3px;box-sizing:border-box}
 .ac span{display:flex;flex-direction:column;gap:2px}.ac small{color:var(--gold2);font-weight:700}
 .ac::after{content:'+';margin-left:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--mute);flex:none}
 .ac.on::after{content:'✓';background:var(--gold);color:#1b1408;border-color:var(--gold)}
@@ -430,11 +438,14 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .ordph img{width:auto;max-width:min(100%,420px);height:auto;max-height:230px;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 /* resumo do pedido */
 .res[hidden]{display:none}
-.res .rr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.res .rr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px 22px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .res .rr span{display:flex;flex-direction:column;gap:2px;min-width:0}.res .rr small{color:var(--mute);font-size:13px}
 .res .rimg{width:64px;height:48px;object-fit:contain;display:grid;place-items:center;font-style:normal;font-size:24px}
 .res .rx{background:#0f0e10;border-radius:10px}
-.res .rv{font-family:"Chakra Petch",sans-serif;color:var(--gold2);white-space:nowrap}
+.res .rv{font-family:"Chakra Petch",sans-serif;color:var(--gold2);white-space:nowrap;padding-left:18px;min-width:78px;text-align:right}
+.res img.rimg{background:radial-gradient(70% 70% at 50% 50%,#f4f1eb,#d9d4cb);border-radius:10px;padding:4px;box-sizing:border-box}
+.res .rimg.lt{background:#f6f4f0}
+.xwarn{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid #6b5420;background:rgba(214,173,85,.10);font-size:14px;color:var(--ink)}
 .res .rt{border-bottom:0}.res .rt .rv{font-size:22px}
 .paylist li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
@@ -544,7 +555,7 @@ function howHTML(){return `<section class="band" id="como" style="padding-top:30
       <ol>
         <li><span><b>${T('Escolhe a consola e o cartão','Choose the console and card')}</b><span class="muted">${T('64GB ou 128GB: o preço já inclui o cartão e os jogos.','64GB or 128GB: the price already includes the card and games.')}</span></span></li>
         <li><span><b>${T('Escolhe o sistema','Choose the system')}</b><span class="muted">${T('Na página de cada consola vês os sistemas disponíveis e a lista de jogos de cada um.','Each console page shows the available systems and the game list for each.')}</span></span></li>
-        <li><span><b>${T('Pede jogos extra','Ask for extra games')}</b><span class="muted">${T('Até 5 jogos (64GB) ou 10 (128GB) que não estejam na lista.','Up to 5 (64GB) or 10 (128GB) games that are not on the list.')}</span></span></li>
+        <li><span><b>${T('Pede jogos extra','Ask for extra games')}</b><span class="muted">${T('Até 5 jogos (64GB) ou 10 (128GB) que não estejam na lista. Se forem demasiado grandes, apagamos outros jogos para libertar espaço.','Up to 5 (64GB) or 10 (128GB) games that are not on the list. If they are too large, we delete other games to free up space.')}</span></span></li>
         <li><span><b>${T('Recebes pronta a jogar','It arrives ready to play')}</b><span class="muted">${T('Com bolsa de transporte e película de ecrã.','With a carry pouch and screen protector.')}</span></span></li>
       </ol></div>
     <div class="track"><h3><span class="pill and">Android</span> ${T('Consola + a opção que quiseres','Console + the option you want')}</h3>
@@ -743,17 +754,24 @@ function linuxGrid(){return `<p class="muted" style="margin-top:14px">${T('Preç
   <a class="cc" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.linux))}${cmpBtn(c)}<div class="ph">${photo(c)}</div>
     <div class="brandl">${esc(c.brand)}${c.ecra?' · '+c.ecra:''}</div><h3>${esc(c.name)}</h3>
     <div class="chips">${c.os.length?c.os.map(o=>`<span class="pill">${esc(osName(o))}</span>`).join(''):`<span class="pill">Linux</span>`}</div>
-    <div class="price">${c.brevemente?`<small>${T('Preço a confirmar','Price to be confirmed')}</small>`:`${eur(c.precos['64'])} <small>64GB</small> · ${eur(c.precos['128'])} <small>128GB</small>`}</div>
-    <div class="muted small">${jogosTxt(c)}</div></a>`).join('')}</div>`}
+    ${c.brevemente?`<div class="price"><small>${T('Preço a confirmar','Price to be confirmed')}</small></div><div class="muted small">${jogosTxt(c)}</div>`:pBlock(c.os.length>1?T('até','up to'):'',['64','128'].map(k=>({k:k+'GB',n:capN(c,k),p:c.precos[k]})))}</a>`).join('')}</div>`}
+// jogos por cartão (o maior entre os sistemas disponíveis)
+const capN=(c,k)=>Math.max(0,...c.os.map(o=>C.lists[c.lists[o][k]]?.n||0));
+// bloco de preços dos cartões da montra: cada opção numa linha (capacidade · nº de jogos · preço)
+function pBlock(pre,R){const J=n=>n?`${pre?pre+' ':''}${nf(n)} ${T('jogos','games')}`:'';
+  return `<div class="pv1">${R.map(r=>`<div><span class="cap">${r.k}</span><span class="j">${J(r.n)}</span><b>${eur(r.p)}</b></div>`).join('')}</div>`}
 function androidGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço da consola sozinha. Podes juntar uma opção de configuração e jogos (tabela em baixo).','Console-only price. You can add a setup and games option (table below).')}</p><div class="grid">${sorted(C.android).map(c=>`
   <a class="cc" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph">${photo(c)}</div>
     <div class="brandl">${esc(c.brand)} · ${polT(c)}</div><h3>${esc(c.name)}</h3>
     <div class="chips"><span class="pill and">Android</span>${c.variantes.length>1?c.variantes.map(v=>`<span class="pill">${esc(v.n)}</span>`).join(''):''}</div>
-    <div class="price">${c.variantes.length>1?`<small>${T('desde','from')}</small> `:''}${eur(minA(c))} <small>${T('só consola','console only')}</small></div>
-    <div class="muted small">${T('Com jogos + configuração desde','With games + setup from')} ${eur(minA(c)+70)}</div></a>`).join('')}</div>
+    ${pBlock('',[{k:T('Só consola','Console only'),n:0,p:minA(c)},...['A','B'].map(id=>{const o=getOpt(id,c);return {k:o.cap+'GB',n:o.base,p:minA(c)+o.p}})])}<div class="pmore">+ ${C.opcoes.length-2} ${T('opções: só configuração, misto ou jogos à tua escolha (até 1TB)','options: setup only, mixed or games of your choice (up to 1TB)')} ›</div></a>`).join('')}</div>
   <h3 style="margin-top:40px">${T('Opções de configuração Android','Android setup options')}</h3>
   <p class="muted small" style="margin-top:6px">${T('Somam ao preço da consola. Inclui emuladores + front-end (ES-DE ou Cocoon). MicroSD Samsung Evo Plus.','Added to the console price. Includes emulators + front-end (ES-DE or Cocoon). Samsung Evo Plus microSD.')}</p>
   <div class="optgrid">${C.opcoes.map(o=>getOpt(o.id,null)).map(o=>`<div class="opt"><div class="l"><span class="k">${o.id}</span><b>${esc(optN(o))}</b><span class="pp">+${eur(o.p)}</span></div><span class="muted small">${esc(optT(o))}</span></div>`).join('')}</div>${shipHTML()}`}
+const SDI={k64:1,k128:1,s128:1,s256:1,s512:1,s1000:1};
+const sdImg=(cap,brand)=>{const sam=/samsung/i.test(brand);const k=(sam?'s':'k')+(+cap);return SDI[k]?`<img class="rimg lt" src="img/sd/sd-${sam?'samsung':'kioxia'}-${+cap}.webp" alt="MicroSD ${sam?'Samsung EVO Plus':'Kioxia Exceria G2'} ${+cap>=1000?'1TB':cap+'GB'}">`:sdSvg(cap,brand)};
+const BOLSA={r36s:'bolsa-r36s',r36h:'bolsa-r36s','miyoo-mini-plus':'bolsa-miyoo-mini-plus','rg35xx-plus':'bolsa-avulso-rg35xx','rg35xx-pro':'bolsa-avulso-rg35xx','rg40xx-v':'bolsa-avulso-rg35xx','trimui-brick':'bolsa-trimui-brick','trimui-smart-pro':'bolsa-trimui-smart-pro','rg-cubexx':'bolsa-anbernic-h','rg40xx-h':'bolsa-anbernic-h','rg35xx-sp':'bolsa-anbernic-sp','rg-sp':'bolsa-anbernic-sp','miyoo-flip':'bolsa-anbernic-sp','rg-ds-plus':'bolsa-rg-ds'};
+const bolsaImg=c=>BOLSA[c.id]?`<img class="rimg lt" src="ac/${BOLSA[c.id]}.webp" alt="">`:'<i class="rimg rx">🎒</i>';
 const sdSvg=(cap,brand)=>{const g=+cap>=1000?'1TB':cap+'GB';const sam=/samsung/i.test(brand);return `<svg class="rimg" viewBox="0 0 64 48" role="img" aria-label="MicroSD ${g}"><path d="M20 4h26l6 6v34a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V24l-2-3V8a4 4 0 0 1 4-4z" fill="${sam?'#e9e6df':'#20252e'}" stroke="${sam?'#c9c3b6':'#3b4352'}"/><rect x="22" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="27" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="32" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="37" y="7" width="3" height="6" rx="1" fill="#c9a24f"/><rect x="22" y="${sam?26:28}" width="28" height="${sam?8:0}" fill="#d83a3a"/><text x="35" y="${sam?24:26}" font-size="6" text-anchor="middle" fill="${sam?'#333':'#dfe6f2'}" font-family="Arial,sans-serif" font-weight="700">${sam?'EVO Plus':'KIOXIA'}</text><text x="35" y="${sam?40:39}" font-size="9" text-anchor="middle" fill="${sam?'#222':'#fff'}" font-family="Arial,sans-serif" font-weight="700">${g}</text></svg>`};
 const shipHTML=()=>{const a=C.portes.cont.pesado,b=C.portes.ilhas.pesado;return `<p class="muted small" style="margin-top:18px">${T('Portes Android — Continente:','Android shipping — mainland:')} ${a.map(p=>T(p.pt,p.en).toLowerCase()+' '+eur(p.p)).join(' · ')}. ${T('Açores e Madeira:','Azores and Madeira:')} ${b.map(p=>T(p.pt,p.en).toLowerCase()+' '+eur(p.p)).join(' · ')}.</p>`};
 const EMB=()=>C.embalagem!=null?C.embalagem:50;
@@ -825,7 +843,7 @@ function soonCfg(c,st){return `${colorsHTML(c,st)}<div class="bigprice"><b>${T('
 const colorsHTML=(c,st)=>`<div class="field"><div class="lab">${T('Cores disponíveis','Available colours')} <span class="muted small">${T('— toca para ver','— tap to preview')}</span></div><div class="colors">${(coresOf(c,st).length?coresOf(c,st):['—']).map(x=>`<button data-cor="${esc(x)}" class="${st.cor===x?'on':''}" style="--sw:${swatch(x)}"><i></i>${esc(corT(x))}</button>`).join('')}</div></div>`;
 function linuxCfg(c,st){
   const lid=c.lists[st.os][st.cap],l=C.lists[lid];const extra=st.cap==='64'?5:10;const same=c.id==='rg-ds-plus'&&st.cap==='128';
-  return `<div class="field"><div class="lab">${T('Cartão microSD','microSD card')}</div><div class="seg">${['64','128'].map(k=>`<button data-cap="${k}" class="${st.cap===k?'on':''}">${k}GB<small>${eur(c.precos[k])}</small></button>`).join('')}</div></div>
+  return `<div class="field"><div class="lab">${T('Cartão microSD','microSD card')}</div><div class="seg">${['64','128'].map(k=>`<button data-cap="${k}" class="${st.cap===k?'on':''}">${k}GB<small>${eur(c.precos[k])} · ${nf(C.lists[c.lists[st.os][k]]?.n||0)} ${T('jogos','games')}</small></button>`).join('')}</div></div>
   <div class="field"><div class="lab">${T('Sistema','System')} ${c.os.length>1?`<span class="muted small">${T('— cada sistema tem a sua lista de jogos','— each system has its own game list')}</span>`:''}</div><div class="seg">${c.os.map(o=>{const ll=C.lists[c.lists[o][st.cap]];return `<button data-os="${o}" class="${st.os===o?'on':''}">${esc(osName(o))}<small>${nf(ll.n)} ${T('jogos','games')}</small></button>`}).join('')}</div>
   <p class="note">${esc(osNota(st.os))}.</p></div>
   ${colorsHTML(c,st)}
@@ -1068,7 +1086,7 @@ function orderInit(){
     set('f_cor',ORDER.consola===c.id&&ORDER.cor?ORDER.cor:(CS[c.id]?.cor||''));games();phUpd();collect();shipOpts()};
   const games=()=>{const c=byId(F('f_c').value);const G=F('f_games');if(!c)return;
     if(c.tipo==='linux'){const n=F('f_cap').value==='64'?5:10;const ex=ORDER.extras||[];const ll=C.lists[c.lists[F('f_os').value][F('f_cap').value]];const plats=[...new Set(ll.plats.map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'pt'));
-      const filled=ex.some(x=>x&&x.n);G.innerHTML=`<details class="xdet" ${filled?'open':''}><summary><b>${T('Quero pedir jogos extra','I want to ask for extra games')}</b> <span class="muted small">${T('grátis · opcional · até','free · optional · up to')} ${n}</span></summary><p class="muted small">${T('Os jogos extra são <b>gratuitos</b>.','Extra games are <b>free</b>.')} ${T('Até','Up to')} <b>${n}</b> ${T('jogos que <b>não</b> estejam na lista desta consola. Deixa em branco os que não quiseres.','games that are <b>not</b> on this console’s list. Leave blank the ones you don’t need.')}<br>${T('Se forem muito grandes, pode ser preciso apagar alguns jogos menos conhecidos para libertar espaço.','If they are very large, some lesser-known games may need to be removed to free up space.')}<br>${T('Só aparecem as plataformas que esta consola consegue emular (as mesmas do cartão).','Only platforms this console can emulate are shown (the same as on the card).')}</p>${Array.from({length:n},(_,i)=>`<div class="xrow"><span>${i+1}</span><input data-x="${i}" placeholder="${T('Nome do jogo','Game name')}" value="${esc(ex[i]?.n||'')}"><select data-xp="${i}"><option value="">${T('Plataforma…','Platform…')}</option>${plats.map(p=>`<option ${ex[i]?.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}<p class="note">${T('Ao escrever aparecem sugestões com o nome completo e correto; mostramos também se o jogo já está no cartão.','As you type you get suggestions with the full, correct name; we also show if the game is already on the card.')}</p></details>`;gameAssist(G,'.xrow','[data-x]','[data-xp]',()=>{const o=F('f_os'),k=F('f_cap');return o&&k&&c.lists[o.value]?c.lists[o.value][k.value]:null})}
+      const filled=ex.some(x=>x&&x.n);G.innerHTML=`<details class="xdet" ${filled?'open':''}><summary><b>${T('Quero pedir jogos extra','I want to ask for extra games')}</b> <span class="muted small">${T('grátis · opcional · até','free · optional · up to')} ${n}</span></summary><p class="muted small">${T('Os jogos extra são <b>gratuitos</b>.','Extra games are <b>free</b>.')} ${T('Até','Up to')} <b>${n}</b> ${T('jogos que <b>não</b> estejam na lista desta consola. Deixa em branco os que não quiseres.','games that are <b>not</b> on this console’s list. Leave blank the ones you don’t need.')}</p><p class="xwarn">⚠️ ${T('Se algum dos jogos pedidos for demasiado grande para o espaço livre do cartão, teremos de <b>apagar outros jogos</b> da lista para libertar espaço.','If any requested game is too large for the free space on the card, we will have to <b>delete other games</b> from the list to free up space.')}</p><p class="muted small"><br>${T('Só aparecem as plataformas que esta consola consegue emular (as mesmas do cartão).','Only platforms this console can emulate are shown (the same as on the card).')}</p>${Array.from({length:n},(_,i)=>`<div class="xrow"><span>${i+1}</span><input data-x="${i}" placeholder="${T('Nome do jogo','Game name')}" value="${esc(ex[i]?.n||'')}"><select data-xp="${i}"><option value="">${T('Plataforma…','Platform…')}</option>${plats.map(p=>`<option ${ex[i]?.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}<p class="note">${T('Ao escrever aparecem sugestões com o nome completo e correto; mostramos também se o jogo já está no cartão.','As you type you get suggestions with the full, correct name; we also show if the game is already on the card.')}</p></details>`;gameAssist(G,'.xrow','[data-x]','[data-xp]',()=>{const o=F('f_os'),k=F('f_cap');return o&&k&&c.lists[o.value]?c.lists[o.value][k.value]:null})}
     else{const o=curOpt();if(!o.escolha){G.innerHTML=`<p class="muted">${o.base?T(`A opção ${o.id} já traz ${nf(o.base)} jogos base escolhidos por nós.`,`Option ${o.id} already includes ${nf(o.base)} base games chosen by us.`):T('Esta opção não inclui jogos.','This option includes no games.')}</p>`;return}
       if(ORDER.jogosA&&ORDER.jogosA.filter(r=>r&&r.n).length>o.escolha)ORDER.jogosA=ORDER.jogosA.slice(0,o.escolha);
       G.innerHTML=`<div>${pickerHTML(o,'pedido')}</div>`;bindPicker(G.firstElementChild,o,()=>{})}};
@@ -1082,10 +1100,10 @@ function orderInit(){
     its.forEach(it=>{if(it.ak){const x=accFind(it.ak);if(!x)return;const im=x.a.cores&&x.a.cores.length?acImg(x.a,it.cor):x.a.img;row(im?`<img class="rimg" src="${im}" alt="">`:'',esc(accName(x,LANG))+((it.qt||1)>1?' × '+(it.qt||1):''),it.cor?esc(corT(it.cor)):'',eur(itemPrice(it)));return}
       const c=byId(it.consola);if(!c)return;const fc=c.fotos_cor||{};const f=fc[it.cor]||Object.values(fc)[0];const cim=f?`<img class="rimg" src="img/c/${f}" alt="">`:'';
       if(c.tipo==='linux'){const cap=it.cap||'128';row(cim,esc(c.name),[it.cor?esc(corT(it.cor)):'',esc(osName(it.os||c.os[0]))].filter(Boolean).join(' · '),eur(c.precos[cap]||0));
-        row(sdSvg(cap,'Kioxia'),`MicroSD Kioxia ${cap}GB`,T('com os jogos instalados · incluído no preço','with the games installed · included in the price'),T('incluído','included'));
-        row('<i class="rimg rx">🎒</i>',T('Bolsa de armazenamento + película','Storage pouch + screen protector'),'',T('oferta','free'))}
+        row(sdImg(cap,'Kioxia'),`MicroSD Kioxia ${cap}GB`,T('com os jogos instalados · incluído no preço','with the games installed · included in the price'),T('incluído','included'));
+        row(bolsaImg(c),T('Bolsa de armazenamento + película','Storage pouch + screen protector'),'',T('oferta','free'))}
       else{const v=c.variantes[+(it.v||0)];row(cim,esc(c.name)+(v.n?' '+esc(v.n):''),it.cor?esc(corT(it.cor)):'',eur(v.p));const o=getOpt(it.o||'0',c);
-        if(o.id!=='0'){row(o.cap?sdSvg(o.cap,'Samsung EVO Plus'):'<i class="rimg rx">⚙️</i>',`${T('Opção','Option')} ${o.id} · ${esc(optN(o))}`,o.cap?`MicroSD Samsung EVO Plus ${o.cap>=1000?'1TB':o.cap+'GB'}${o.base?' · '+nf(o.base)+' '+T('jogos base','base games'):''}${o.escolha?' · '+T('até','up to')+' '+o.escolha+' '+T('à escolha','of your choice'):''}`:T('configuração sem cartão','setup without card'),eur(o.p))}}
+        if(o.id!=='0'){row(o.cap?sdImg(o.cap,'Samsung EVO Plus'):'<i class="rimg rx">⚙️</i>',`${T('Opção','Option')} ${o.id} · ${esc(optN(o))}`,o.cap?`MicroSD Samsung EVO Plus ${o.cap>=1000?'1TB':o.cap+'GB'}${o.base?' · '+nf(o.base)+' '+T('jogos base','base games'):''}${o.escolha?' · '+T('até','up to')+' '+o.escolha+' '+T('à escolha','of your choice'):''}`:T('configuração sem cartão','setup without card'),eur(o.p))}}
       (c.acessorios||[]).filter(a=>(it.ac||[]).includes(a.id)).forEach(a=>{const cor=a.cores&&a.cores.length?acCor(a,it.acc,c.id+'|'+a.id):'';const im=a.cores&&a.cores.length?acImg(a,cor):a.img;row(im?`<img class="rimg" src="${im}" alt="">`:'<i class="rimg rx">🛡️</i>',esc(T(a.pt,a.en)),cor?esc(corT(cor)):'',eur(a.p))})});
     const sp=portesW(totW(),ISL()?'ilhas':'cont',hasA()).find(x=>x.id===F('f_env').value);row('<i class="rimg rx">📦</i>',T('Envio','Shipping')+(sp?' · '+esc(T(sp.pt,sp.en)):''),sp?((F('f_dest').selectedOptions[0]||{}).text||''):T('escolhe a forma de envio','choose shipping'),sp?eur(sp.p):'—');
     const p=price(),sc=sp?sp.p:null;return `<h3 style="margin-bottom:8px">${T('Resumo do pedido','Order summary')}</h3>${R.join('')}<div class="rr rt"><span></span><span><b>${sc!=null?T('Total com portes','Total incl. shipping'):T('Total sem portes','Total excl. shipping')}</b></span><b class="rv">${eur(p+(sc||0))}</b></div>`};
