@@ -503,7 +503,7 @@ async function getDesc(d){if(!d)return '';const k=(parseInt(d.slice(0,2),16)%16)
 const minA=c=>Math.min(...c.variantes.map(v=>v.p));
 const optN=o=>T(o.nome,o.en),optT=o=>T(o.txt,o.txten);
 const osName=o=>C.os[o].name;
-const osNota=o=>{const N={arkos:['a imagem oficial do ArkOS ocupa cerca de 8 GB; o resto do cartão fica para jogos','the official ArkOS image takes about 8 GB; the rest of the card is for games'],onion:['o Onion OS ocupa menos de 1 GB','Onion OS takes less than 1 GB'],stock:['sistema original Anbernic melhorado; reserva cerca de 16 GB do cartão','improved original Anbernic system; reserves about 16 GB of the card'],knulli:['o Knulli reserva cerca de 4,2 GB — sobra mais espaço para jogos','Knulli reserves about 4.2 GB — more room for games'],nextui:['o NextUI ocupa menos de 0,5 GB','NextUI takes less than 0.5 GB'],crossmix:['o CrossMix ocupa cerca de 2,5 GB','CrossMix takes about 2.5 GB'],stockds:['o sistema fica no cartão de sistema da consola; este microSD é só para jogos','the system lives on the console\'s own system card; this microSD is only for games'],android:['o Android fica na memória interna; o cartão é só para jogos, BIOS e capas','Android lives on internal storage; the card is only for games, BIOS and box art']}[o];return N?T(N[0],N[1]):''};
+const osNota=o=>{const N={arkos:['a imagem oficial do ArkOS ocupa cerca de 8 GB; o resto do cartão fica para jogos','the official ArkOS image takes about 8 GB; the rest of the card is for games'],onion:['o Onion OS ocupa menos de 1 GB','Onion OS takes less than 1 GB'],stock:['sistema original Anbernic melhorado; reserva cerca de 16 GB do cartão','improved original Anbernic system; reserves about 16 GB of the card'],knulli:['o Knulli reserva cerca de 4,2 GB — sobra mais espaço para jogos','Knulli reserves about 4.2 GB — more room for games'],spruceos:['o SpruceOS ocupa cerca de 3 GB','SpruceOS takes about 3 GB'],crossmix:['o CrossMix ocupa cerca de 2,5 GB','CrossMix takes about 2.5 GB'],stockds:['o sistema fica no cartão de sistema da consola; este microSD é só para jogos','the system lives on the console\'s own system card; this microSD is only for games'],android:['o Android fica na memória interna; o cartão é só para jogos, BIOS e capas','Android lives on internal storage; the card is only for games, BIOS and box art']}[o];return N?T(N[0],N[1]):''};
 
 /* ---------- início ---------- */
 function home(){
@@ -622,9 +622,9 @@ const GU={
  ],
  lin:[
   ['ArkOS (R36S, R36H)','Select + Start sair · Select + X menu · Select + R1 gravar · Select + L1 carregar.','Select + Start quit · Select + X menu · Select + R1 save · Select + L1 load.'],
-  ['Knulli (Anbernic, Miyoo Flip, TrimUI)','Botão Menu/Função + Start sair · Menu + B menu do RetroArch.','Menu/Function button + Start quit · Menu + B RetroArch menu.'],
+  ['Knulli (Anbernic, TrimUI Brick, TrimUI Smart Pro)','Botão Menu/Função + Start sair · Menu + B menu do RetroArch.','Menu/Function button + Start quit · Menu + B RetroArch menu.'],
   ['Onion OS (Miyoo Mini Plus)','Botão Menu: menu rápido com gravar, carregar e sair.','Menu button: quick menu with save, load and quit.'],
-  ['NextUI (TrimUI Brick) e CrossMix (TrimUI Smart Pro)','Botão Menu: menu do jogo com gravar, carregar e sair.','Menu button: in-game menu with save, load and quit.'],
+  ['CrossMix (TrimUI Smart Pro) e SpruceOS (Miyoo Flip)','Botão Menu: menu do jogo com gravar, carregar e sair.','Menu button: in-game menu with save, load and quit.'],
   ['Sistema Anbernic (Stock)','Botão Menu/Função: menu do jogo com sair.','Menu/Function button: in-game menu with quit.'],
  ],
  copia:[

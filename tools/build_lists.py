@@ -20,14 +20,16 @@ R = (sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.dirname(os.pa
 
 # lista do site -> pasta do cartão no Drive
 CARDS = {
-    'r36s-64': 'R36S_R36H 64GB', 'r36s-128': 'R36S_R36H 128GB',
-    'anb-stock-64': 'Anbernic XX - 64GB', 'anb-stock-128': 'Anbernic XX - 128GB',
-    'anb-knulli-64': 'Anbernic XX - Knulli 64GB', 'anb-knulli-128': 'Anbernic XX - Knulli 128GB',
+    # 07/12/2026: pastas renomeadas no PC ("Consola - Sistema - Capacidade"); uma só Knulli Library para Anbernic XX, TrimUI Brick e Smart Pro
+    'r36s-64': 'R36S-R36H - ArkOS - 64GB', 'r36s-128': 'R36S-R36H - ArkOS - 128GB',
+    'anb-stock-64': 'Anbernic XX - Stock - 64GB', 'anb-stock-128': 'Anbernic XX - Stock - 128GB',
+    'anb-knulli-64': 'Knulli Library - 64GB', 'anb-knulli-128': 'Knulli Library - 128GB',
     'rgds-64': 'Anbernic RG DS Plus - 64GB', 'rgds-128': 'Anbernic RG DS Plus - 128GB',
-    'miyoo-64': 'Miyoo Mini Plus - 64GB', 'miyoo-128': 'Miyoo Mini Plus - 128GB',
-    'smartpro-64': 'TrimUI Smart Pro - 64GB', 'smartpro-128': 'TrimUI Smart Pro - 128GB',
-    'android-128': 'Android 128GB BASE', 'android-256': 'Android 256GB BASE',
-    'mangmi-128': 'Mangmi Air X - 128GB', 'mangmi-256': 'Mangmi Air X - 256GB',
+    'miyoo-64': 'Miyoo Mini Plus - Onion - 64GB', 'miyoo-128': 'Miyoo Mini Plus - Onion - 128GB',
+    'flip-64': 'Miyoo Flip - SpruceOS - 64GB', 'flip-128': 'Miyoo Flip - SpruceOS - 128GB',
+    'smartpro-64': 'Smart Pro - CrossMix - 64GB', 'smartpro-128': 'Smart Pro - CrossMix - 128GB',
+    'android-128': 'Android - ES-DE - 128GB', 'android-256': 'Android - ES-DE - 256GB',
+    'mangmi-128': 'Android - Mangmi Air X - 128GB', 'mangmi-256': 'Android - Mangmi Air X - 256GB',
 }
 # folha do Excel -> (id, logótipo em pl/, nome no site, grupo)
 PM = {
