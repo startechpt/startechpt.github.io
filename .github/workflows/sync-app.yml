@@ -1,0 +1,29 @@
+name: Sincronizar app
+
+# Envia preços e pesos de data/catalogo.json para a app (Supabase).
+# Corre sempre que o catálogo muda no main e, por segurança, todos os dias às 04:17 UTC.
+on:
+  push:
+    branches: [main]
+    paths: [data/catalogo.json, tools/sync_app.py]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-app
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sincronizar catálogo com a app
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: python3 tools/sync_app.py data/catalogo.json
