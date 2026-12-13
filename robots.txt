@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://startechpt.github.io/sitemap.xml
