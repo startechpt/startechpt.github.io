@@ -74,6 +74,9 @@ def nk(s):
     return re.sub(r'[^a-z0-9]+', ' ', s).strip()
 
 
+BIOS = re.compile(r'\(BIOS\)|\bsystem bios\b|^(neogeo|pgm|skns|isgsm|qsound|decocass|cchip|nmk004|ym2608|midssio|namcoc\d+|konamigx|atarisy1|stvbios|naomi|awbios|hng64|cpzn[12]|taitofx1|coh\d+)$', re.I)
+
+
 def clean(v):
     return '' if v in (None, '—', '-') else v
 
@@ -115,7 +118,9 @@ def build(xlsx):
         for r in rows:
             nm = r[c['nome']] if c['nome'] is not None else None
             if not nm: continue
-            nm = str(nm).strip(); g = lambda k: clean(r[c[k]]) if c[k] is not None else ''
+            nm = str(nm).strip()
+            if BIOS.search(nm): continue  # 13/12/2026: as BIOS não são jogos, ficam fora das listas do site
+            g = lambda k: clean(r[c[k]]) if c[k] is not None else ''
             mb = g('mb'); mb = mb if isinstance(mb, (int, float)) else 0
             nota = g('nota'); nota = float(nota) if isinstance(nota, (int, float)) else 0
             m = IDX.get((logo, nk(nm))) or IDX.get((logo, nk(g('rom'))))
