@@ -251,6 +251,8 @@ img.rot.rin{opacity:0;transform:translateX(14%) scale(.94);transition:none}
 .colors button{padding:6px 12px 6px 8px;border-radius:99px;border:1px solid var(--line);font-size:14px;background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .colors button i{width:14px;height:14px;border-radius:50%;background:var(--sw,#777);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .colors button.on{border-color:var(--gold);background:#1d1910}
+.colors button.out{opacity:.55;border-style:dashed}.colors button.out.on{opacity:1}.colors button small{font-size:11px;color:#e0a36a;margin-left:2px}
+.coresg{margin:8px 0 0;font-size:13.5px;color:#f1d48b}
 .chead .ph img{transition:opacity .18s}
 .cfg .optgrid,#cfg .optgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){#cfg .optgrid{grid-template-columns:1fr}}
@@ -554,7 +556,7 @@ const ORDER=(()=>{try{return JSON.parse(localStorage.getItem('st_pedido')||'null
 const save=()=>{try{localStorage.setItem('st_pedido',JSON.stringify(ORDER))}catch(e){}};
 const allC=()=>[...C.linux,...C.android];const byId=id=>allC().find(c=>c.id===id);
 /* Montra: cada consola começa numa cor ao acaso e vai rodando pelas cores com animação. */
-const rotPhoto=c=>{const fc=c.fotos_cor||{};const fs=[...new Set([...(c.cores||[]),...Object.keys(fc)].filter(k=>fc[k]).map(k=>fc[k]))];
+const rotPhoto=c=>{const fc=c.fotos_cor||{};let ks=[...new Set([...(c.cores||[]),...Object.keys(fc)])].filter(k=>fc[k]);const ok=ks.filter(k=>corOk(c,k));if(ok.length)ks=ok;const fs=[...new Set(ks.map(k=>fc[k]))];
   if(fs.length<2)return photo(c);const i=Math.floor(Math.random()*fs.length);
   return `<img class="rot" src="img/c/${fs[i]}" alt="${esc(c.name)}" loading="lazy" data-rot="${esc(fs.join('|'))}" data-ri="${i}">`};
 setInterval(()=>{if(document.hidden)return;const vh=innerHeight;let k=0;
@@ -928,9 +930,18 @@ let STK=null;
 const cbase=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/transparente|crystal|full|c\/.*$|\(.*?\)/g,' ').replace(/cinza\b/g,'cinzento').replace(/\s+/g,' ').trim().split(' ')[0];
 const stkC=c=>STK&&STK.consoles&&STK.consoles[c.id];
 const semStock=c=>{const k=stkC(c);return !!(k&&!k.s)};
-const corOk=(c,x)=>{const k=stkC(c);if(!k||!k.s)return true;return (k.c||[]).some(y=>y.toLowerCase()===String(x).toLowerCase()||cbase(y)===cbase(x))};
+/* Stock por cor (app): a app manda só as cores com stock. Primeiro procura o nome exato; depois uma chave que ignora
+   "Transparente"/"Full" e trata "X c/ Joystick Y" (ex.: "Full Branco" = "Branco c/ Joystick Branco", mas não "Branco c/ Joystick Preto"). */
+const cnorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const ckey=x=>{let s=cnorm(x).replace(/\(.*?\)/g,' ').replace(/\btransparente\b/g,' ').replace(/\bcinza\b/g,'cinzento').replace(/\s+/g,' ').trim();
+  let m=s.match(/^full (\S+)$/);if(m)s=m[1];m=s.match(/^(\S+) c\/ ?joystick (\S+)$/);if(m)s=m[1]===m[2]?m[1]:m[1]+'/'+m[2];return s};
+const corOk=(c,x)=>{const k=stkC(c);if(!k)return true;if(!k.s)return false;const A=k.c||[];const nx=cnorm(x);if(A.some(a=>cnorm(a)===nx))return true;
+  const site=new Set([...(c.cores||[]),...((c.variantes||[]).flatMap(v=>v.cores||[]))].map(cnorm));
+  return A.some(a=>!site.has(cnorm(a))&&ckey(a)===ckey(x))};
+const corEsg=(c,x)=>!!stkC(c)&&!semStock(c)&&!corOk(c,x);
 const coresAll=(c,st)=>c.tipo==='android'&&st&&c.variantes[st.v||0]&&c.variantes[st.v||0].cores?c.variantes[st.v||0].cores:c.cores;
-const coresOf=(c,st)=>{const L=coresAll(c,st);const f=L.filter(x=>corOk(c,x));return f.length?f:L};
+const coresOf=(c,st)=>coresAll(c,st)||[];
+const cor1=(c,st)=>{const L=coresOf(c,st);return L.find(x=>corOk(c,x))||L[0]};
 // stock dos acessórios vem só da app (STK.acc); sem ligação à app, mostra tudo o que o catálogo tem
 const accStk=k=>STK&&STK.acc?(k in STK.acc?STK.acc[k]:null):undefined;
 const accOn=(a,k)=>{const s=accStk(k);return s===undefined?a.stock!==0:!!(s&&s.length)};
@@ -953,7 +964,7 @@ const specsBox=c=>c.specs&&c.specs.length?`<section class="specs"><div class="ey
 /* ---------- consola ---------- */
 const CS={};
 function consolePage(c){
-  const st=CS[c.id]||(CS[c.id]=c.tipo==='linux'?{cap:'128',os:c.os[0],cor:c.cores[0]}:{v:0,o:'A',cor:c.cores[0]});
+  const st=CS[c.id]||(CS[c.id]=c.tipo==='linux'?{cap:'128',os:c.os[0],cor:cor1(c,{})}:{v:0,o:'A',cor:cor1(c,{v:0})});
   const cfgH=c.brevemente&&c.tipo==='linux'?soonCfg(c,st):c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);
   return `<div class="wrap"><a class="back" href="#consolas">← ${T('Todas as consolas','All consoles')}</a>
   <section class="chead">
@@ -971,7 +982,7 @@ function consolePage(c){
   <section class="shelf" id="shelf"></section></div>`;
 }
 function soonCfg(c,st){return `${colorsHTML(c,st)}<div class="bigprice"><b>${T('Preço a confirmar','Price to be confirmed')}</b><span class="muted">${T('Sistema e lista de jogos em preparação. Fala connosco para reservar.','System and game list in preparation. Talk to us to reserve one.')}</span></div>${portesBox(c)}<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Tenho interesse na '+c.name+'.')}">${T('Perguntar por WhatsApp','Ask on WhatsApp')}</a></div>`}
-const colorsHTML=(c,st)=>`<div class="field"><div class="lab">${T('Cores disponíveis','Available colours')} <span class="muted small">${T('— toca para ver','— tap to preview')}</span></div><div class="colors">${(coresOf(c,st).length?coresOf(c,st):['—']).map(x=>`<button data-cor="${esc(x)}" class="${st.cor===x?'on':''}" style="--sw:${swatch(x)}"><i></i>${esc(corT(x))}</button>`).join('')}</div></div>`;
+const colorsHTML=(c,st)=>`<div class="field"><div class="lab">${T('Cores disponíveis','Available colours')} <span class="muted small">${T('— toca para ver','— tap to preview')}</span></div><div class="colors">${(coresOf(c,st).length?coresOf(c,st):['—']).map(x=>`<button data-cor="${esc(x)}" class="${st.cor===x?'on':''}${corEsg(c,x)?' out':''}" style="--sw:${swatch(x)}"><i></i>${esc(corT(x))}${corEsg(c,x)?`<small>${T('esgotada','sold out')}</small>`:''}</button>`).join('')}</div><p class="coresg" id="coresg"${corEsg(c,st.cor)?'':' hidden'}>${T('Esta cor está esgotada. Podes pedi-la como pré-reserva: avisamos quando chegar e só pagas nessa altura.','This colour is sold out. You can order it as a pre-order: we let you know when it arrives and you only pay then.')}</p></div>`;
 function linuxCfg(c,st){
   const lid=c.lists[st.os][st.cap],l=C.lists[lid];const extra=st.cap==='64'?5:10;const same=false;
   return `<div class="field"><div class="lab">${T('Cartão microSD','microSD card')}</div><div class="seg">${['64','128'].map(k=>`<button data-cap="${k}" class="${st.cap===k?'on':''}">${k}GB<small>${eur(c.precos[k])} · ${nf(C.lists[c.lists[st.os][k]]?.n||0)} ${T('jogos','games')}</small></button>`).join('')}</div></div>
@@ -1091,6 +1102,7 @@ async function shelf(c){
   <select id="fdec"><option value="">${T('Todas as décadas','All decades')}</option>${['1970','1980','1990','2000','2010','2020'].map(d=>`<option value="${d}">${T('Anos','The')} ${d.slice(2)}${T('','s')}</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="fmp" ${s.mp?'checked':''}> ${T('2+ jogadores','2+ players')}</label><span class="muted small" id="cnt"></span></div>
   <div class="games" id="gl"></div><div class="more"><button class="btn" id="more">${T('Ver mais jogos','Show more games')}</button></div>`;
+  if(!box.isConnected||!$('#sort'))return; // saiu-se da página antes de a lista acabar de carregar
   $('#sort').value=s.sort;
   $$('.pl',box).forEach(b=>b.onclick=()=>{s.p=b.dataset.p;s.lim=60;$$('.pl',box).forEach(x=>x.classList.toggle('on',x===b));draw()});
   let t;$('#q').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{s.q=e.target.value;s.lim=60;draw()},180)};
@@ -1211,7 +1223,7 @@ function orderInit(){
   const phUpd=()=>{const c=byId(F('f_c').value);const P=F('f_ph');if(!c){P.innerHTML='';return}const cor=F('f_cor')?.value;const fc=c.fotos_cor||{};const ff=(cor&&fc[cor])||fc[(c.cores||[])[0]]||Object.values(fc)[0];P.innerHTML=`<div class="ordph">${ff?`<img src="img/hero/${ff}" alt="${esc(c.name)}" onerror="this.onerror=null;this.src='img/c/${ff}'">`:photo(c,cor)}<span class="muted small">${esc(c.name)}${cor?' · '+esc(corT(cor)):''}</span></div>`};
   const dyn=()=>{const c=byId(F('f_c').value);const D=F('f_dyn');if(!c){D.innerHTML='';F('f_games').innerHTML=`<p class="muted">${ORDER.cart&&ORDER.cart.length?T('Escolhe outra consola, ou deixa em branco e envia o pedido.','Choose another console, or leave blank and send the order.'):T('Escolhe primeiro a consola.','Choose the console first.')}</p>`;phUpd();shipOpts();total();return}
     const vi=c.tipo==='android'?+(ORDER.consola===c.id&&ORDER.v!=null?ORDER.v:(CS[c.id]?.v||0)):0;const cs=coresOf(c,{v:vi});
-    const cor=`<div class="in"><label for="f_cor">${T('Cor','Colour')}</label><select id="f_cor"><option value="">${T('Escolhe…','Choose…')}</option>${(cs.length?cs:['—']).map(x=>`<option value="${esc(x)}">${esc(corT(x))}</option>`).join('')}</select><div class="err">${T('Escolhe a cor.','Choose a colour.')}</div></div>`;
+    const cor=`<div class="in"><label for="f_cor">${T('Cor','Colour')}</label><select id="f_cor"><option value="">${T('Escolhe…','Choose…')}</option>${(cs.length?cs:['—']).map(x=>`<option value="${esc(x)}">${esc(corT(x))}${corEsg(c,x)?' — '+T('esgotada (pré-reserva)','sold out (pre-order)'):''}</option>`).join('')}</select><div class="err">${T('Escolhe a cor.','Choose a colour.')}</div></div>`;
     const acsel=ORDER.consola===c.id?(ORDER.ac||[]):(CS[c.id]?.ac||[]);const accor=ORDER.consola===c.id?(ORDER.acc||{}):(CS[c.id]?.acc||{});const acs=c.acessorios&&c.acessorios.length?`<div class="in full">${acsHTML(c,acsel,accor)}</div>`:'';
     const incl=c.tipo==='linux'?`<div class="in full"><div class="incl2"><span class="tag">${T('Incluído','Included')}</span><span class="it">🎒 ${T('Bolsa de armazenamento','Storage pouch')}</span><span class="it">📱 ${T('Película de ecrã','Screen protector')}</span>${c.id.startsWith('r36')?`<span class="it">🕹️ Capsticks</span>`:''}<small>${T('Já vem com a consola, sem custo extra.','Comes with the console at no extra cost.')}</small></div></div>`:'';
     if(c.tipo==='linux'){D.innerHTML=`${incl}<div class="in"><label for="f_cap">${T('Cartão','Card')}</label><select id="f_cap">${['64','128'].map(k=>`<option value="${k}">${k}GB — ${eur(c.precos[k])}</option>`).join('')}</select></div><div class="in"><label for="f_os">${T('Sistema','System')}</label><select id="f_os">${c.os.map(o=>`<option value="${o}">${esc(osName(o))}</option>`).join('')}</select></div>${cor}${acs}`;
@@ -1259,7 +1271,7 @@ function orderInit(){
   f.addEventListener('change',e=>{if(e.target.closest('.picker'))return;
     if(e.target.matches('[data-acor]')){const id=e.target.dataset.acor;const cb=f.querySelector(`[data-ac="${id}"]`);if(cb){cb.checked=true;cb.closest('.ac').classList.add('on')}const c=byId(F('f_c').value);const a=c&&(c.acessorios||[]).find(x=>x.id===id);const im=f.querySelector(`[data-aci="${id}"]`);if(a&&im){im.src=acImg(a,e.target.value);im.style.visibility=''}collect();return}
     if(e.target.name==='r_env'){F('f_env').value=e.target.value;$$('#g_env .rb').forEach(l=>l.classList.toggle('on',l.contains(e.target)));F('f_env').closest('.in').classList.remove('bad');collect();pagOpts();shipUpd();return}
-    if(e.target.name==='r_pag'){const v=e.target.value;F('f_pag').value=v;F('f_pag').closest('.in').classList.remove('bad');if(v==='cobranca'&&F('f_env').value!=='cobranca'){F('f_env').value='cobranca';collect();shipOpts();return}if(v!=='cobranca'&&F('f_env').value==='cobranca'){F('f_env').value='';collect();shipOpts();F('f_pag').value=v;pagOpts();return}$$('#g_pag .rb').forEach(l=>l.classList.toggle('on',l.contains(e.target)));collect();pagOpts();return}if(e.target.id==='f_c'){collect();dyn();const bk=F('obk'),nc=byId(F('f_c').value);if(bk){bk.href=nc?'#c/'+nc.id:'#consolas';bk.textContent='← '+(nc?T('Voltar a','Back to')+' '+nc.name:T('Voltar às consolas','Back to consoles'))}return}collect();if(e.target.id==='f_cap'||e.target.id==='f_os'||e.target.name==='f_o')games();if(e.target.id==='f_v'){const c=byId(F('f_c').value);const cs=coresOf(c,{v:+F('f_v').value});const cur=F('f_cor').value;F('f_cor').innerHTML=`<option value="">${T('Escolhe…','Choose…')}</option>`+cs.map(x=>`<option value="${esc(x)}">${esc(corT(x))}</option>`).join('');F('f_cor').value=cs.includes(cur)?cur:'';collect();phUpd()}if(e.target.matches('[data-ac]')){e.target.closest('.ac').classList.toggle('on',e.target.checked);shipOpts()}if(e.target.id==='f_cor')phUpd();if(e.target.id==='f_dest')shipOpts();if(e.target.id==='f_env')shipUpd()});
+    if(e.target.name==='r_pag'){const v=e.target.value;F('f_pag').value=v;F('f_pag').closest('.in').classList.remove('bad');if(v==='cobranca'&&F('f_env').value!=='cobranca'){F('f_env').value='cobranca';collect();shipOpts();return}if(v!=='cobranca'&&F('f_env').value==='cobranca'){F('f_env').value='';collect();shipOpts();F('f_pag').value=v;pagOpts();return}$$('#g_pag .rb').forEach(l=>l.classList.toggle('on',l.contains(e.target)));collect();pagOpts();return}if(e.target.id==='f_c'){collect();dyn();const bk=F('obk'),nc=byId(F('f_c').value);if(bk){bk.href=nc?'#c/'+nc.id:'#consolas';bk.textContent='← '+(nc?T('Voltar a','Back to')+' '+nc.name:T('Voltar às consolas','Back to consoles'))}return}collect();if(e.target.id==='f_cap'||e.target.id==='f_os'||e.target.name==='f_o')games();if(e.target.id==='f_v'){const c=byId(F('f_c').value);const cs=coresOf(c,{v:+F('f_v').value});const cur=F('f_cor').value;F('f_cor').innerHTML=`<option value="">${T('Escolhe…','Choose…')}</option>`+cs.map(x=>`<option value="${esc(x)}">${esc(corT(x))}${corEsg(c,x)?' — '+T('esgotada (pré-reserva)','sold out (pre-order)'):''}</option>`).join('');F('f_cor').value=cs.includes(cur)?cur:'';collect();phUpd()}if(e.target.matches('[data-ac]')){e.target.closest('.ac').classList.toggle('on',e.target.checked);shipOpts()}if(e.target.id==='f_cor')phUpd();if(e.target.id==='f_dest')shipOpts();if(e.target.id==='f_env')shipUpd()});
   F('f_cp').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,7);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);e.target.value=v});
   renderCart();dyn();
   const rules={f_c:v=>!!v,f_cor:v=>!!v,f_nome:v=>v.trim().length>=3,f_tel:v=>v.replace(/\D/g,'').length>=9,f_mail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),f_mor:v=>v.trim().length>=5,f_cp:v=>/^\d{4}-\d{3}$/.test(v),f_cid:v=>v.trim().length>=2,f_env:v=>!!v,f_pag:v=>!!v};
@@ -1331,8 +1343,8 @@ function bindConsole(c){
     if(b.matches('a[href="#shelf"]')){e.preventDefault();$('#shelf').scrollIntoView({behavior:'smooth'});return}
     if(b.dataset.ship){const[d,m]=b.dataset.ship.split('|');st.ship={d,m};cfg.innerHTML=c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);pick();return}
     if(b.dataset.order){ORDER.cart=ORDER.cart||[];if(ORDER.consola&&ORDER.cor&&ORDER.consola!==c.id)ORDER.cart.push(itemOf());if(ORDER.consola!==c.id){ORDER.extras=[];if(c.tipo==='android')ORDER.jogosA=ORDER.jogosA||[]}ORDER.consola=c.id;ORDER.cor=st.cor;ORDER.ac=st.ac||[];ORDER.acc=st.acc||{};if(st.ship){ORDER.env=st.ship.m;ORDER.dest=st.ship.d==='cont'?'cont':(ORDER.dest==='madeira'?'madeira':'acores');if(st.ship.m==='cobranca')ORDER.pag='cobranca';else if(ORDER.pag==='cobranca')ORDER.pag=''}if(c.tipo==='linux'){ORDER.cap=st.cap;ORDER.os=st.os}else{ORDER.v=st.v;ORDER.o=st.o}save();return}
-    if(b.dataset.cor!=null){st.cor=b.dataset.cor;$$('[data-cor]',cfg).forEach(x=>x.classList.toggle('on',x===b));const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src&&im.getAttribute('src')!==src){im.style.opacity=0;setTimeout(()=>{im.src=src;im.onload=()=>im.style.opacity=1},160)}return}
-    if(b.dataset.cap)st.cap=b.dataset.cap;if(b.dataset.os)st.os=b.dataset.os;if(b.dataset.v){st.v=+b.dataset.v;const cs=coresOf(c,st);if(!cs.includes(st.cor)){st.cor=cs[0];const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src)im.src=src}}if(b.dataset.o)st.o=b.dataset.o;
+    if(b.dataset.cor!=null){st.cor=b.dataset.cor;st.cu=1;$$('[data-cor]',cfg).forEach(x=>x.classList.toggle('on',x===b));const ce=$('#coresg');if(ce)ce.hidden=!corEsg(c,st.cor);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src&&im.getAttribute('src')!==src){im.style.opacity=0;setTimeout(()=>{im.src=src;im.onload=()=>im.style.opacity=1},160)}return}
+    if(b.dataset.cap)st.cap=b.dataset.cap;if(b.dataset.os)st.os=b.dataset.os;if(b.dataset.v){st.v=+b.dataset.v;const cs=coresOf(c,st);if(!cs.includes(st.cor)){st.cor=cor1(c,st);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src)im.src=src}}if(b.dataset.o)st.o=b.dataset.o;
     cfg.innerHTML=c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);pick();shelf(c)};
   pick();
 }
@@ -1356,7 +1368,7 @@ fetch('data/catalogo.json').then(r=>r.json()).then(d=>{C=d;
   $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));$('#langSel').onchange=e=>setLang(e.target.value);
   addEventListener('hashchange',route);setLang(LANG);
   const redraw=()=>{const h=(location.hash||'').slice(1);if(h!=='pedido'&&h!=='seguir'&&!h.startsWith('p/')){const y=scrollY;$('#app').innerHTML='';route();scrollTo(0,y)}};
-  rpc('site_stock').then(d=>{STK=d;redraw()}).catch(()=>{});
+  rpc('site_stock').then(d=>{STK=d;for(const id in CS){const st=CS[id],c=byId(id);if(c&&!st.cu&&!corOk(c,st.cor))st.cor=cor1(c,st)}redraw()}).catch(()=>{});
   rpc('site_prices').then(d=>{if(applyPrices(d))redraw()}).catch(()=>{})});
 /* Preços editados na app (Supabase) por cima do catalogo.json: a app é a base dos preços. */
 function applyPrices(P){if(!P)return false;let n=0;const num=v=>{const x=Number(v);return Number.isFinite(x)&&x>0?x:null};
