@@ -253,6 +253,7 @@ img.rot.rin{opacity:0;transform:translateX(14%) scale(.94);transition:none}
 .colors button.on{border-color:var(--gold);background:#1d1910}
 .colors button.out{opacity:.55;border-style:dashed}.colors button.out.on{opacity:1}.colors button small{font-size:11px;color:#e0a36a;margin-left:2px}
 .coresg{margin:8px 0 0;font-size:13.5px;color:#f1d48b}
+.editban{display:flex;gap:12px;align-items:center;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,#1d1910,#121014)}.editban>span{font-size:22px}.editban div{flex:1}.editban b{display:block;color:var(--gold2)}.editban small{color:var(--ink);font-size:13.5px}
 .chead .ph img{transition:opacity .18s}
 .cfg .optgrid,#cfg .optgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){#cfg .optgrid{grid-template-columns:1fr}}
@@ -759,6 +760,52 @@ function guiaPage(){
   <h3>${T('Problemas comuns','Common problems')}</h3><div class="gkl">${kv(GU.prob)}</div>
   <div class="acts" style="margin-top:22px"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Tenho uma dúvida sobre a minha consola.')}">${T('Dúvidas? Fala connosco no WhatsApp','Questions? Message us on WhatsApp')}</a></div>
   </section></div>`}
+/* ---- Propostas e alteração de pedidos (14/12/2026) ----
+   #loja/<pin>/nova  → a app abre o modo loja para criar uma proposta (o PIN fica guardado neste browser)
+   #loja/<pin>/e/<t> → a app abre o pedido <t> para o Dário alterar
+   #e/<t>            → o cliente altera/confirma o pedido (só enquanto não está pago) */
+const getPin=()=>{try{return localStorage.getItem('st_pin')||''}catch(e){return ''}};
+const setPin=v=>{try{v?localStorage.setItem('st_pin',v):localStorage.removeItem('st_pin')}catch(e){}};
+const clearOrder=()=>{for(const k of Object.keys(ORDER))delete ORDER[k];ORDER.cart=[];save()};
+const splitAddr=a=>{const s=String(a||'');const m=s.match(/(\d{4})\s*-\s*(\d{3})\s*([^,]*)/);if(!m)return {mor:s,cp:'',cid:''};return {mor:s.slice(0,m.index).replace(/[,\s]+$/,''),cp:m[1]+'-'+m[2],cid:m[3].trim()}};
+const parseRows=(desc,head,sep)=>{const L=String(desc||'').split('\n');const i=L.findIndex(l=>head.test(l));if(i<0)return [];const out=[];for(const l of L.slice(i+1)){const m=l.match(/^\s+\d+\.\s+(.*)$/);if(!m)break;let n=m[1],p='';if(sep==='('){const k=n.match(/^(.*)\s+\(([^()]*)\)$/);if(k){n=k[1];p=k[2]}}else{const k=n.lastIndexOf(' — ');if(k>0){p=n.slice(k+3);n=n.slice(0,k)}}out.push({n:n.trim(),p:p.trim()})}return out};
+/* artigos guardados no pedido → artigos do formulário (com "cfg" desde 14/12; os pedidos antigos são reconstruídos pela descrição) */
+const fromItems=items=>{const out=[],cons={};
+  (items||[]).forEach(i=>{if(i.kind==='consola'){const c=byId(i.site_id);if(!c)return;const g=i.cfg&&i.cfg.consola===c.id?i.cfg:null;
+      const it={consola:c.id,cor:(g&&g.cor)||i.color||'',ac:g?[...(g.ac||[])]:[],acc:g?{...(g.acc||{})}:{},extras:[],jogosA:[]};
+      if(c.tipo==='linux'){it.cap=String((g&&g.cap)||i.cap||'128');it.os=(g&&g.os)||i.os||c.os[0];it.extras=parseRows(i.desc,/^Jogos extra:/,'(')}
+      else{let vi=g&&g.v!=null?+g.v:c.variantes.findIndex(v=>v.n===(i.v||''));if(!(vi>=0))vi=0;it.v=String(vi);it.o=(g&&g.o)||i.opt||'0';it.jogosA=parseRows(i.desc,/^Jogos à escolha/,'—');it.jogosOpt=it.o}
+      out.push(it);cons[c.id]=it;return}
+    if(i.kind==='acessorio'&&i.key){if(i.of)return;const[cid,aid]=i.key.split('|');const host=cid!=='avulso'&&cons[cid];
+      if(host){if(!host.ac.includes(aid))host.ac.push(aid);if(i.color)host.acc[aid]=i.color;return}
+      out.push({ak:i.key,cor:i.color||'',qt:Math.max(1,+i.qty||1)})}});return out};
+async function lojaInit(h){const B=$('#pub');const P=h.split('/');
+  if(P[1]){setPin(P[1]);if(P[2]==='e'&&P[3]){location.replace('#e/'+P[3]);return}if(P[2]==='nova'){lojaNova();return}history.replaceState(null,'','#loja')}
+  const pin=getPin();let ok=false;try{ok=pin?await rpc('loja_check',{p_pin:pin}):false}catch(e){ok=false}
+  B.innerHTML=ok?`<div class="eyebrow">Star Tech</div><h2>${T('Modo loja','Shop mode')}</h2><p class="muted">${T('Neste browser podes criar propostas para clientes e alterar pedidos.','In this browser you can create proposals for customers and change orders.')}</p>
+    <div class="acts" style="margin-top:14px"><button class="btn gold" id="lNova">➕ ${T('Nova proposta','New proposal')}</button><a class="btn" href="https://console-manager.pages.dev/pedidos/" target="_blank" rel="noopener">${T('Abrir a app','Open the app')}</a><button class="btn sm" id="lSair">${T('Sair do modo loja','Leave shop mode')}</button></div>`
+   :`<h2>${T('Modo loja','Shop mode')}</h2><p class="muted">${T('Abre o modo loja a partir da app (Pedidos → Nova proposta).','Open shop mode from the app (Orders → New proposal).')}</p>`;
+  const n=$('#lNova');if(n)n.onclick=lojaNova;const x=$('#lSair');if(x)x.onclick=()=>{setPin('');lojaInit('loja')}}
+async function lojaNova(){let ok=false;try{ok=await rpc('loja_check',{p_pin:getPin()})}catch(e){}
+  if(!ok){const B=$('#pub');if(B)B.innerHTML=`<h2>${T('Modo loja','Shop mode')}</h2><p class="esgnote">${T('A chave do modo loja não é válida. Abre outra vez a partir da app.','The shop mode key is not valid. Open it again from the app.')}</p>`;return}
+  clearOrder();ORDER.edit={shop:true,nova:true};save();location.replace('#pedido')}
+async function editLoad(tok){const B=$('#pub');const pin=getPin();let r;try{r=await rpc('order_edit_data',{p_token:tok,p_pin:pin||null})}catch(e){r=null}
+  if(!r||!r.ok){B.innerHTML=`<h2>${T('Pedido não encontrado','Order not found')}</h2><p class="muted">${T('Confirma o link que te enviámos ou fala connosco por WhatsApp.','Check the link we sent you or talk to us on WhatsApp.')}</p>`;return}
+  if(!r.editable){B.innerHTML=`<h2>${T('Este pedido já não pode ser alterado aqui','This order can no longer be changed here')}</h2><p class="muted">${T('Fala connosco por WhatsApp para alterar alguma coisa.','Message us on WhatsApp to change anything.')}</p><div class="acts" style="margin-top:14px"><a class="btn" href="#p/${esc(tok)}">${T('Ver pedido','View order')}</a></div>`;return}
+  const list=fromItems(r.items);clearOrder();let fi=-1;list.forEach((x,i)=>{if(!x.ak)fi=i});const cur=fi>=0?list.splice(fi,1)[0]:null;ORDER.cart=list;if(cur)Object.assign(ORDER,cur);
+  ORDER.env=r.ship||'';ORDER.dest=r.dest||'cont';ORDER.pag=r.payment==='transferencia'?'transf':(['mbway','cobranca'].includes(r.payment)?r.payment:'');
+  if(r.contact){const c=r.contact,a=splitAddr(c.address);Object.assign(ORDER,{nome:c.name==='Cliente'?'':(c.name||''),tel:c.phone||'',mail:c.email||'',obs:c.notes||'',mor:a.mor,cp:a.cp,cid:a.cid})}
+  ORDER.edit={tok,ref:r.ref,shop:!!r.shop,status:r.status,first:r.first_name||'',hn:!!r.has_name,hp:!!r.has_phone,ha:!!r.has_address,sd:!!r.stock_done};save();location.replace('#pedido')}
+function shopDone(r,E,p){const link=location.origin+location.pathname+'#p/'+r.token;const d=String(p.phone||'').replace(/\D/g,'');const ph=d.length===9?'351'+d:d;
+  const first=String(p.name||'').trim().split(/\s+/)[0]||'';const tot=eur(Number(r.total||0));
+  const msg=E.nova?`Olá${first?' '+first:''}! Preparei a tua proposta ${r.ref} na Star Tech (total ${tot}). Vê aqui se está tudo bem — podes mudar o que quiseres — e confirma: ${link}`:`Olá${first?' '+first:''}! Atualizei o teu pedido ${r.ref} (total ${tot}). Podes ver aqui: ${link}`;
+  $('#app').innerHTML=`<div class="wrap"><section class="band" style="max-width:680px"><div class="eyebrow">${T('Modo loja','Shop mode')}</div><h2>${E.nova?T('Proposta criada','Proposal created'):T('Pedido atualizado','Order updated')} · ${esc(r.ref)}</h2>
+   <p class="muted">Total: <b>${tot}</b>${E.nova?' · '+T('O pedido aparece na app em “Propostas”. Quando o cliente confirmar, passa para “Novos” e recebes uma notificação.','The order shows in the app under “Proposals”. When the customer confirms, it moves to “New” and you get a notification.'):''}</p>
+   ${r.stock_done?`<p class="esgnote">${T('O stock deste pedido já tinha sido descontado: se mudaste a consola ou a cor, acerta o stock na app.','Stock for this order had already been deducted: if you changed the console or colour, fix the stock in the app.')}</p>`:''}
+   <div class="box" style="margin-top:12px"><label class="muted small">${T('Link para o cliente','Link for the customer')}</label><p style="word-break:break-all"><b>${esc(link)}</b></p>
+   <div class="acts"><button class="btn gold" id="sdCopy">${T('Copiar mensagem com o link','Copy message with link')}</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}">WhatsApp</a><a class="btn" href="#p/${esc(r.token)}">${T('Ver como o cliente vê','See it as the customer')}</a></div></div>
+   <div class="acts" style="margin-top:14px"><button class="btn" id="sdNova">➕ ${T('Nova proposta','New proposal')}</button><a class="btn sm" href="https://console-manager.pages.dev/pedidos/">${T('Voltar à app','Back to the app')}</a></div></section></div>`;
+  $('#sdCopy').onclick=async e=>{try{await navigator.clipboard.writeText(msg);e.target.textContent='✓ '+T('Copiado','Copied')}catch(err){prompt('',msg)}};$('#sdNova').onclick=lojaNova;scrollTo(0,0)}
 function trackPage(){let last='';try{last=localStorage.getItem('st_last_ref')||''}catch(e){}
   return `<div class="wrap"><a class="back" href="#inicio">← ${T('Início','Home')}</a><section class="band" style="max-width:640px"><div class="eyebrow">${T('Encomendas','Orders')}</div><h2>${T('Seguir pedido','Track order')}</h2>
   <form class="form" id="trk" data-clarity-mask="true"><div class="box"><div class="fgrid"><div class="in"><label for="t_ref">${T('Referência','Reference')}</label><input id="t_ref" placeholder="ST-XXXXXX" value="${esc(last)}"></div><div class="in"><label for="t_tel">${T('Últimos 4 dígitos do telemóvel','Last 4 digits of your phone')}</label><input id="t_tel" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
@@ -770,16 +817,17 @@ async function pubOrder(tok){const B=$('#pub');let r;try{r=await rpc('order_publ
   const its=(r.items||[]).map(i=>`<div class="rr"><span><b>${i.qty>1?i.qty+'× ':''}${esc(i.name)}</b>${i.color?`<small>${esc(i.color)}</small>`:''}${i.desc?`<small>${esc(i.desc).replace(/\n/g,' · ')}</small>`:''}</span><b class="rv">${eur(Number(i.price)*(i.qty||1))}</b></div>`).join('');
   const st=r.status==='contactado'?'novo':r.status;const idx=TRK.findIndex(x=>x[0]===st);const done=['pago','a_configurar','enviado','entregue'].includes(r.status);const conf=!!r.confirmed_at||idx>=1;
   const cob=r.ship_method==='cobranca';const pay=r.payment==='maos'?`<li>${T('Pagamento em dinheiro na entrega.','Cash payment on delivery.')}</li>`:`<li><span><b>${T('Valor a pagar','Amount to pay')}:</b> ${cob?eur(Number(r.ship_cost||0))+' <span class="muted">('+T('só os portes','shipping only')+')</span>':eur(Number(r.total||0))}</span></li>`+(r.payment!=='transferencia'?`<li><span><b>MB WAY:</b> ${esc(mbw)} <span class="muted">(Dário Dias – Star Tech)</span></span>${cp(mbw)}</li>`:'')+(r.payment!=='mbway'?`<li><span><b>IBAN:</b> ${esc(ibn)} <span class="muted">(Dário Dias)</span></span>${cp(ibn)}</li>`:'')+`<li class="muted small">${T('Na descrição do pagamento indica a referência','In the payment description write the reference')} <b>${esc(r.ref)}</b></li>`;
-  B.innerHTML=`<div class="eyebrow">${T('Pedido','Order')} ${esc(r.ref)}</div><h2>${T('Olá','Hi')} ${esc(r.first_name||'')}!</h2>
+  const prop=r.status==='proposta';
+  B.innerHTML=`<div class="eyebrow">${prop?T('Proposta','Proposal'):T('Pedido','Order')} ${esc(r.ref)}</div><h2>${T('Olá','Hi')}${r.first_name?' '+esc(r.first_name):''}!</h2>
   <div class="res" style="margin-top:14px"><h3 style="margin-bottom:8px">${T('Resumo do pedido','Order summary')}</h3>${its}
    ${r.ship_cost!=null?`<div class="rr"><span><b>${esc(SH[r.ship_method||r.delivery]||'')}</b></span><b class="rv">${Number(r.ship_cost)?eur(Number(r.ship_cost)):T('grátis','free')}</b></div>`:''}
    <div class="rr rt"><span><b>Total</b></span><b class="rv">${eur(Number(r.total||0))}</b></div></div>
-  ${r.status==='cancelado'?`<p class="esgnote" style="margin-top:14px">${T('Este pedido foi cancelado.','This order was cancelled.')}</p>`:`<ol class="tl" style="margin-top:16px">${TRK.map((x,i)=>`<li class="${i<=idx?'on':''}"><b>${T(...x[1])}</b></li>`).join('')}</ol>`}
-  ${r.status==='cancelado'?'':done?`<p class="okbox" style="margin-top:14px">✓ ${T('Pagamento recebido. Obrigado!','Payment received. Thank you!')}</p>`:`
+  ${prop?`<div class="box" style="margin-top:14px"><p><b>${T('Esta é uma proposta preparada para ti.','This is a proposal prepared for you.')}</b> ${T('Vê se está tudo bem: podes mudar a cor, o cartão, os acessórios ou outra coisa, juntar os teus dados e confirmar.','Check that everything is right: you can change the colour, card, accessories or anything else, add your details and confirm.')}</p><div class="acts"><a class="btn gold" href="#e/${esc(tok)}">${T('Rever e confirmar','Review and confirm')}</a></div></div>`:r.status==='cancelado'?`<p class="esgnote" style="margin-top:14px">${T('Este pedido foi cancelado.','This order was cancelled.')}</p>`:`<ol class="tl" style="margin-top:16px">${TRK.map((x,i)=>`<li class="${i<=idx?'on':''}"><b>${T(...x[1])}</b></li>`).join('')}</ol>`}
+  ${prop||r.status==='cancelado'?'':done?`<p class="okbox" style="margin-top:14px">✓ ${T('Pagamento recebido. Obrigado!','Payment received. Thank you!')}</p>`:`
    <div class="box" style="margin-top:14px">${conf?`<p><b>✓ ${T('Pedido confirmado.','Order confirmed.')}</b> ${T('Falta só o pagamento:','Only the payment is missing:')}</p>`:`<p>${T('Confirma que está tudo certo e faz o pagamento:','Check that everything is right and make the payment:')}</p><div class="acts"><button class="btn gold" id="pubOk">${T('Confirmo o pedido','I confirm the order')}</button></div>`}
    <ul class="paylist" style="margin-top:10px">${pay}</ul></div>`}
   ${r.tracking?`<p style="margin-top:12px">${T('Código CTT','CTT tracking')}: <b>${esc(r.tracking)}</b></p>`:''}
-  <div class="acts" style="margin-top:14px"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Sobre o pedido '+r.ref+':')}">WhatsApp</a></div>`;
+  <div class="acts" style="margin-top:14px">${r.editable&&!prop?`<a class="btn" href="#e/${esc(tok)}">✏️ ${T('Alterar pedido','Change order')}</a>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Sobre o pedido '+r.ref+':')}">WhatsApp</a></div>`;
   const ok=$('#pubOk');if(ok)ok.onclick=async()=>{ok.disabled=true;try{await rpc('order_confirm',{p_token:tok})}catch(e){}pubOrder(tok)}}
 const TRK=[['novo',['Recebido','Received']],['confirmado',['Confirmado','Confirmed']],['pago',['Pago','Paid']],['a_configurar',['A configurar e testar','Being set up & tested']],['enviado',['Enviado','Shipped']],['entregue',['Entregue','Delivered']]];
 document.addEventListener('submit',async e=>{if(e.target.id!=='trk')return;e.preventDefault();const R=$('#trkr');R.innerHTML=`<p class="muted">${T('A procurar…','Searching…')}</p>`;
@@ -1170,12 +1218,20 @@ async function gameDlg([g,p]){
 }
 
 /* ---------- pedido ---------- */
+const editBan=()=>{const E=ORDER.edit;if(!E)return '';
+  const t=E.nova?[T('Modo loja · nova proposta','Shop mode · new proposal'),T('Escolhe tudo pelo cliente. Nome, telemóvel, morada, envio e pagamento são opcionais: o cliente completa ao confirmar.','Pick everything for the customer. Name, phone, address, shipping and payment are optional: the customer fills them in when confirming.')]
+    :E.shop?[T('Modo loja · a alterar o pedido','Shop mode · editing order')+' '+E.ref,T('As alterações ficam logo no pedido da app. Os preços são os atuais do site.','Changes go straight to the order in the app. Prices are the current site prices.')]
+    :E.status==='proposta'?[T('Proposta','Proposal')+' '+E.ref,T('Vê se está tudo bem, muda o que quiseres e confirma no fim.','Check that everything is right, change what you want and confirm at the end.')]
+    :[T('A alterar o pedido','Editing order')+' '+E.ref,T('Muda o que precisares e carrega em “Guardar e confirmar”.','Change what you need and press “Save and confirm”.')];
+  return `<div class="editban"><span>${E.shop?'🛠️':'✏️'}</span><div><b>${esc(t[0])}</b><small>${esc(t[1])}</small></div><button type="button" class="btn sm" id="editX">${T('Cancelar','Cancel')}</button></div>`};
+const editNote=()=>{const E=ORDER.edit;if(!E||E.shop)return '';const k=[E.hn&&T('nome','name'),E.hp&&T('telemóvel','phone'),E.ha&&T('morada','address')].filter(Boolean);
+  return k.length?`<p class="note full">${T('Já temos o teu','We already have your')} ${k.join(', ')}. ${T('Deixa em branco para manter, ou preenche para mudar.','Leave blank to keep it, or fill in to change it.')}</p>`:''};
 function orderPage(){
   const groups=[['Linux',C.linux.filter(c=>!c.brevemente)],['Android',C.android.filter(c=>!c.brevemente)]];
   const bc=byId(ORDER.consola);
   return `<div class="wrap"><a class="back" href="${bc?'#c/'+bc.id:'#consolas'}" id="obk">← ${bc?T('Voltar a','Back to')+' '+esc(bc.name):T('Voltar às consolas','Back to consoles')}</a><section class="band" style="padding-top:18px">
-  <div class="eyebrow">${T('Balcão','Counter')}</div><h2>${T('Fazer pedido','Place an order')}</h2>
-  <p class="muted" style="margin-top:8px;max-width:46em">${T('Preenche tudo e envia por WhatsApp ou e-mail. Respondemos a confirmar disponibilidade, portes e pagamento — nada é cobrado automaticamente.','Fill everything in and send it by WhatsApp or e-mail. We reply to confirm availability, shipping and payment — nothing is charged automatically.')}</p>
+  <div class="eyebrow">${T('Balcão','Counter')}</div><h2>${T('Fazer pedido','Place an order')}</h2>${editBan()}
+  <p class="muted" style="margin-top:8px;max-width:46em"${ORDER.edit?' hidden':''}>${T('Preenche tudo e envia por WhatsApp ou e-mail. Respondemos a confirmar disponibilidade, portes e pagamento — nada é cobrado automaticamente.','Fill everything in and send it by WhatsApp or e-mail. We reply to confirm availability, shipping and payment — nothing is charged automatically.')}</p>
   <form class="form" id="of" novalidate data-clarity-mask="true">
    <div id="f_cart"></div><div class="box"><h3><i>1</i><span id="f_ctit">${T('Consola','Console')}</span></h3><div class="fgrid">
      <div class="in full"><label for="f_c">${T('Modelo','Model')}</label><select id="f_c"><option value="">${T('Escolhe a consola…','Choose the console…')}</option>${groups.map(([g,l])=>`<optgroup label="${g}">${l.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select><div class="err">${T('Escolhe a consola.','Choose the console.')}</div></div>
@@ -1183,7 +1239,7 @@ function orderPage(){
    </div></div>
    <div class="box"><h3><i>2</i>${T('Jogos','Games')} <span class="muted small" style="font-family:Inter;font-weight:500">(${T('opcional','optional')})</span></h3><div id="f_games"><p class="muted">${T('Escolhe primeiro a consola.','Choose the console first.')}</p></div></div>
    <div class="addmore"><a class="btn sm" href="#acessorios">🎒 ${T('Acessórios e bolsas avulsas','Accessories & spare cases')}</a><button type="button" class="btn" id="addMore">＋ ${T('Adicionar outra consola ao pedido','Add another console to the order')}</button><span class="muted small">${T('Guarda esta consola no pedido e escolhe mais uma. Os portes são calculados pelo peso total.','Saves this console to the order so you can pick another one. Shipping is based on total weight.')}</span></div>
-   <div class="box"><h3><i>3</i>${T('Os teus dados','Your details')}</h3><div class="fgrid">
+   <div class="box"><h3><i>3</i>${ORDER.edit&&ORDER.edit.shop?T('Dados do cliente','Customer details'):T('Os teus dados','Your details')}</h3><div class="fgrid">${editNote()}
      <div class="in"><label for="f_nome">${T('Nome completo','Full name')}</label><input id="f_nome" autocomplete="name"><div class="err">${T('Escreve o teu nome.','Enter your name.')}</div></div>
      <div class="in"><label for="f_tel">${T('Telemóvel / WhatsApp','Mobile / WhatsApp')}</label><input id="f_tel" type="tel" autocomplete="tel" placeholder="912 345 678"><div class="err">${T('Número com pelo menos 9 dígitos.','At least 9 digits.')}</div></div>
      <div class="in full"><label for="f_mail">E-mail</label><input id="f_mail" type="email" autocomplete="email"><div class="err">${T('E-mail inválido.','Invalid e-mail.')}</div></div>
@@ -1207,7 +1263,7 @@ function orderPage(){
 }
 function orderInit(){
   const f=$('#of');const F=id=>$('#'+id);const set=(id,v)=>{const e=F(id);if(e&&v!=null)e.value=v};
-  ['nome','tel','mail','mor','cp','cid','dest','obs'].forEach(k=>set('f_'+k,ORDER[k]));set('f_c',ORDER.consola||'');
+  ['nome','tel','mail','mor','cp','cid','dest','obs','env','pag'].forEach(k=>set('f_'+k,ORDER[k]));set('f_c',ORDER.consola||'');
   const ISL=()=>F('f_dest').value!=='cont';
   const PAG=[{id:'mbway',pt:'MB WAY',en:'MB WAY'},{id:'transf',pt:'Transferência bancária',en:'Bank transfer'},{id:'cobranca',pt:'À cobrança (paga ao receber)',en:'Cash on delivery (pay on receipt)'}];
   const radios=(box,name,items,cur,lab)=>{box.innerHTML=items.map(p=>`<label class="rb ${p.id===cur?'on':''}"><input type="radio" name="${name}" value="${p.id}" ${p.id===cur?'checked':''}><span>${esc(T(p.pt,p.en))}</span>${lab?`<b>${lab(p)}</b>`:''}</label>`).join('')};
@@ -1275,7 +1331,10 @@ function orderInit(){
   F('f_cp').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,7);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);e.target.value=v});
   renderCart();dyn();
   const rules={f_c:v=>!!v,f_cor:v=>!!v,f_nome:v=>v.trim().length>=3,f_tel:v=>v.replace(/\D/g,'').length>=9,f_mail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),f_mor:v=>v.trim().length>=5,f_cp:v=>/^\d{4}-\d{3}$/.test(v),f_cid:v=>v.trim().length>=2,f_env:v=>!!v,f_pag:v=>!!v};
-  const validate=()=>{let ok=true,first=null;const skip=!F('f_c').value&&ORDER.cart.length;for(const[id,fn]of Object.entries(rules)){if(skip&&(id==='f_c'||id==='f_cor'))continue;const e=F(id);if(!e)continue;const good=fn(e.value);e.closest('.in').classList.toggle('bad',!good);if(!good){ok=false;first=first||e}}
+  const optional=id=>{const E=ORDER.edit;if(!E)return false;const e=F(id);if(e.value)return false;const addr=['f_mor','f_cp','f_cid'];
+    if(addr.includes(id)&&addr.some(x=>F(x).value))return false;if(E.shop)return ['f_nome','f_tel','f_mail','f_mor','f_cp','f_cid','f_env','f_pag'].includes(id);
+    if(id==='f_mail')return true;if(id==='f_nome')return E.hn;if(id==='f_tel')return E.hp;if(addr.includes(id))return E.ha||F('f_env').value==='maos_faro';return false};
+  const validate=()=>{let ok=true,first=null;const skip=!F('f_c').value&&ORDER.cart.length;for(const[id,fn]of Object.entries(rules)){if(skip&&(id==='f_c'||id==='f_cor'))continue;const e=F(id);if(!e)continue;if(optional(id)){e.closest('.in').classList.remove('bad');continue}const good=fn(e.value);e.closest('.in').classList.toggle('bad',!good);if(!good){ok=false;first=first||e}}
     const c=byId(F('f_c').value);if(c?.tipo==='android'&&!f.querySelector('input[name=f_o]:checked')){ok=false;alert(T('Escolhe uma opção (ou “Só a consola”).','Choose an option (or “Console only”).'))}
     if(c?.tipo==='android'){const o=curOpt();const k=(ORDER.jogosA||[]).filter(r=>r&&r.n).length;if(o.escolha&&k>o.escolha){ok=false;alert(T(`Esta opção permite até ${o.escolha} jogos — tens ${k}.`,`This option allows up to ${o.escolha} games — you have ${k}.`))}}
     if(first)first.focus();return ok};
@@ -1289,13 +1348,22 @@ function orderInit(){
   const done=m=>{const k=F('okm');k.style.display='block';k.textContent=m};
   const T0=Date.now();
   const payload=()=>{collect();const its=items();const out=[];
-    its.forEach(it=>{if(it.ak){const r=accFind(it.ak);if(r)out.push({kind:'acessorio',key:it.ak,name:accName(r),color:it.cor||'',price:r.a.p,qty:it.qty||1});return}
+    its.forEach(it=>{if(it.ak){const r=accFind(it.ak);if(r)out.push({kind:'acessorio',key:it.ak,name:accName(r),color:it.cor||'',price:r.a.p,qty:it.qt||it.qty||1});return}
       const c=byId(it.consola);if(!c)return;const L=itemLines(it).slice(1).filter(l=>!/^Preço:|^Acessórios:|^Cor:/.test(l));
-      const xo=c.tipo==='android'?getOpt(it.o||'0',c):null;out.push({kind:'consola',site_id:c.id,name:c.name,color:it.cor||'',desc:L.join('\n'),price:itemPrice({...it,ac:[]}),qty:1,tipo:c.tipo,...(c.tipo==='linux'?{cap:String(it.cap||'128'),os:it.os||c.os[0]}:{v:(c.variantes[+(it.v||0)]||{}).n||'',opt:xo&&xo.id!=='0'?xo.id:'',sd:xo&&xo.cap?String(xo.cap):''})});
-      (c.acessorios||[]).filter(a=>(it.ac||[]).includes(a.id)).forEach(a=>out.push({kind:'acessorio',key:c.id+'|'+a.id,name:a.pt+' · '+c.name,color:a.cores&&a.cores.length?acCor(a,it.acc,c.id+'|'+a.id):'',price:a.p,qty:1}))});
+      const xo=c.tipo==='android'?getOpt(it.o||'0',c):null;out.push({kind:'consola',site_id:c.id,name:c.name,color:it.cor||'',desc:L.join('\n'),price:itemPrice({...it,ac:[]}),qty:1,tipo:c.tipo,...(c.tipo==='linux'?{cap:String(it.cap||'128'),os:it.os||c.os[0]}:{v:(c.variantes[+(it.v||0)]||{}).n||'',opt:xo&&xo.id!=='0'?xo.id:'',sd:xo&&xo.cap?String(xo.cap):''}),cfg:{consola:c.id,cor:it.cor||'',cap:it.cap,os:it.os,v:it.v,o:it.o,ac:it.ac||[],acc:it.acc||{}}});
+      (c.acessorios||[]).filter(a=>(it.ac||[]).includes(a.id)).forEach(a=>out.push({kind:'acessorio',key:c.id+'|'+a.id,name:a.pt+' · '+c.name,color:a.cores&&a.cores.length?acCor(a,it.acc,c.id+'|'+a.id):'',price:a.p,qty:1,of:c.id}))});
     return {name:ORDER.nome,phone:ORDER.tel,email:ORDER.mail,address:[ORDER.mor,(ORDER.cp||'')+' '+(ORDER.cid||''),(F('f_dest').selectedOptions[0]||{}).text].filter(Boolean).join(', '),
       notes:ORDER.obs||'',ship:ORDER.env,payment:ORDER.pag,dest:F('f_dest').value,ship_cost:shipCost()||0,weight:totW(),items:out,summary:text().replace(/\*/g,'').slice(0,1500),hp:F('f_hp').value,elapsed:Date.now()-T0}};
-  const sendOrder=async(wa)=>{if(!validate())return;const b=F(wa?'sWa':'sSend');const w=wa?window.open('','_blank'):null;const waTxt=wa?text():'';b.disabled=true;b.textContent=T('A enviar…','Sending…');
+  const saveEdit=async()=>{if(!validate())return;const E=ORDER.edit;const b=F('sSend');const lab=b.textContent;b.disabled=true;b.textContent=T('A guardar…','Saving…');
+    try{const P=payload();const addr=ORDER.mor&&ORDER.cp&&ORDER.cid;
+      const p={items:P.items,summary:P.summary,weight:P.weight,dest:P.dest,notes:ORDER.obs||'',name:ORDER.nome||'',phone:ORDER.tel||'',email:ORDER.mail||'',address:addr?P.address:'',ship:ORDER.env||'',ship_cost:ORDER.env?P.ship_cost:'',payment:ORDER.pag||''};
+      const r=await rpc('order_save',{p_token:E.tok||null,p,p_pin:E.shop?getPin():null,p_confirm:!E.shop});
+      window.stEv&&stEv(E.shop?(E.nova?'proposta_criada':'pedido_alterado_loja'):'pedido_alterado_cliente',{value:Number(r.total||0),currency:'EUR'});
+      clearOrder();if(E.shop)shopDone(r,E,p);else location.hash='#p/'+r.token}
+    catch(err){b.disabled=false;b.textContent=lab;alert(T('Não foi possível guardar: ','Could not save: ')+err.message)}};
+  if(ORDER.edit){const E=ORDER.edit;F('sSend').textContent=E.nova?T('Criar proposta','Create proposal'):E.shop?T('Guardar alterações','Save changes'):T('Guardar e confirmar o pedido','Save and confirm the order');['sWa','sMail','sCopy'].forEach(id=>{const e=F(id);if(e)e.hidden=true});
+    const nt=f.querySelector('.sum + .note');if(nt)nt.hidden=true;F('editX').onclick=()=>{const t=E.tok;clearOrder();location.hash=t?'#p/'+t:(E.shop?'#loja':'#inicio')}}
+  const sendOrder=async(wa)=>{if(ORDER.edit&&!wa)return saveEdit();if(!validate())return;const b=F(wa?'sWa':'sSend');const w=wa?window.open('','_blank'):null;const waTxt=wa?text():'';b.disabled=true;b.textContent=T('A enviar…','Sending…');
     try{const r=await rpc('submit_order_v2',{p:Object.assign(payload(),wa?{notes:('[Pedido enviado também por WhatsApp] '+(ORDER.obs||'')).trim()}:{})});if(wa&&w&&!w.closed)w.location.href='https://wa.me/'+C.loja.whatsapp+'?text='+encodeURIComponent('*Referência: '+r.ref+'*\n'+waTxt);const tot=eur(Number(r.total));const cob=ORDER.env==='cobranca';const sc=shipCost()||0;
       const mbw=r.mbway||'912 713 922',ibn=r.iban||'PT50 0035 0205 0001 0461 6009 3';const refl=`<li class="muted small">${T('Na descrição do pagamento indica a referência','In the payment description write the reference')} <b>${esc(r.ref)}</b></li>`;
       const cp=v=>`<button type="button" class="btn sm" data-copy="${esc(String(v).replace(/\s/g,''))}">${T('Copiar','Copy')}</button>`;
@@ -1322,6 +1390,8 @@ function route(){
   $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(h.startsWith('c/')||h==='consolas'?'inicio':h)));
   cmpBar();
   if(h.startsWith('c/')){const c=byId(h.slice(2));if(!c){location.hash='#inicio';return}document.title=c.name+' · Star Tech';window.stEv&&stEv('view_item',{currency:'EUR',items:[{item_id:c.id,item_name:c.name}]});app.innerHTML=consolePage(c);bindConsole(c);shelf(c);scrollTo(0,0);return}
+  if(h==='loja'||h.startsWith('loja/')){document.title=T('Modo loja','Shop mode')+' · Star Tech';app.innerHTML=`<div class="wrap"><section class="band" style="max-width:680px" id="pub"><p class="muted">${T('A carregar…','Loading…')}</p></section></div>`;lojaInit(h);scrollTo(0,0);cmpBar();return}
+  if(h.startsWith('e/')){document.title=T('Alterar pedido','Change order')+' · Star Tech';app.innerHTML=`<div class="wrap"><section class="band" style="max-width:680px" id="pub"><p class="muted">${T('A carregar…','Loading…')}</p></section></div>`;editLoad(h.slice(2));scrollTo(0,0);cmpBar();return}
   if(h==='pedido'){document.title=T('Pedido','Order')+' · Star Tech';app.innerHTML=orderPage();orderInit();scrollTo(0,0);cmpBar();return}
   if(h==='comparar'){document.title=T('Comparar','Compare')+' · Star Tech';app.innerHTML=comparePage();scrollTo(0,0);cmpBar();return}
   if(h==='guia'){document.title=T('Guia rápido','Quick guide')+' · Star Tech';app.innerHTML=guiaPage();scrollTo(0,0);cmpBar();return}
