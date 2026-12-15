@@ -1257,7 +1257,7 @@ function orderPage(){
    <div class="sum"><div><div class="muted small" id="totl">${T('Total (sem portes)','Total (excl. shipping)')}</div><div class="t" id="tot">—</div><div class="sinc" id="f_sinc"></div></div>
      <div class="acts"><button type="button" class="btn gold" id="sSend">${T('Enviar pedido','Send order')}</button><button type="button" class="btn wa" id="sWa">WhatsApp</button><button type="button" class="btn" id="sMail">E-mail</button><button type="button" class="btn" id="sCopy">${T('Copiar','Copy')}</button></div></div>
    <p class="note" style="text-align:right">${T('“Enviar pedido” chega-nos logo ao telemóvel. Também podes enviar por WhatsApp ou e-mail.','“Send order” reaches our phone straight away. You can also send it via WhatsApp or e-mail.')}</p>
-   <input type="text" id="f_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+   <input type="text" id="f_hp" name="st_trap_x" tabindex="-1" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore data-form-type="other" style="position:absolute;left:-9999px" aria-hidden="true">
    <div class="okmsg" id="okm"></div>
   </form></section></div>`;
 }
@@ -1353,7 +1353,7 @@ function orderInit(){
       const xo=c.tipo==='android'?getOpt(it.o||'0',c):null;out.push({kind:'consola',site_id:c.id,name:c.name,color:it.cor||'',desc:L.join('\n'),price:itemPrice({...it,ac:[]}),qty:1,tipo:c.tipo,...(c.tipo==='linux'?{cap:String(it.cap||'128'),os:it.os||c.os[0]}:{v:(c.variantes[+(it.v||0)]||{}).n||'',opt:xo&&xo.id!=='0'?xo.id:'',sd:xo&&xo.cap?String(xo.cap):''}),cfg:{consola:c.id,cor:it.cor||'',cap:it.cap,os:it.os,v:it.v,o:it.o,ac:it.ac||[],acc:it.acc||{}}});
       (c.acessorios||[]).filter(a=>(it.ac||[]).includes(a.id)).forEach(a=>out.push({kind:'acessorio',key:c.id+'|'+a.id,name:a.pt+' · '+c.name,color:a.cores&&a.cores.length?acCor(a,it.acc,c.id+'|'+a.id):'',price:a.p,qty:1,of:c.id}))});
     return {name:ORDER.nome,phone:ORDER.tel,email:ORDER.mail,address:[ORDER.mor,(ORDER.cp||'')+' '+(ORDER.cid||''),(F('f_dest').selectedOptions[0]||{}).text].filter(Boolean).join(', '),
-      notes:ORDER.obs||'',ship:ORDER.env,payment:ORDER.pag,dest:F('f_dest').value,ship_cost:shipCost()||0,weight:totW(),items:out,summary:text().replace(/\*/g,'').slice(0,1500),hp:F('f_hp').value,elapsed:Date.now()-T0}};
+      notes:ORDER.obs||'',ship:ORDER.env,payment:ORDER.pag,dest:F('f_dest').value,ship_cost:shipCost()||0,weight:totW(),items:out,summary:text().replace(/\*/g,'').slice(0,1500),hp:/https?:|www\./i.test(F('f_hp').value)?F('f_hp').value:'',elapsed:Date.now()-T0}};
   const saveEdit=async()=>{if(!validate())return;const E=ORDER.edit;const b=F('sSend');const lab=b.textContent;b.disabled=true;b.textContent=T('A guardar…','Saving…');
     try{const P=payload();const addr=ORDER.mor&&ORDER.cp&&ORDER.cid;
       const p={items:P.items,summary:P.summary,weight:P.weight,dest:P.dest,notes:ORDER.obs||'',name:ORDER.nome||'',phone:ORDER.tel||'',email:ORDER.mail||'',address:addr?P.address:'',ship:ORDER.env||'',ship_cost:ORDER.env?P.ship_cost:'',payment:ORDER.pag||''};
@@ -1364,7 +1364,7 @@ function orderInit(){
   if(ORDER.edit){const E=ORDER.edit;F('sSend').textContent=E.nova?T('Criar proposta','Create proposal'):E.shop?T('Guardar alterações','Save changes'):T('Guardar e confirmar o pedido','Save and confirm the order');['sWa','sMail','sCopy'].forEach(id=>{const e=F(id);if(e)e.hidden=true});
     const nt=f.querySelector('.sum + .note');if(nt)nt.hidden=true;F('editX').onclick=()=>{const t=E.tok;clearOrder();location.hash=t?'#p/'+t:(E.shop?'#loja':'#inicio')}}
   const sendOrder=async(wa)=>{if(ORDER.edit&&!wa)return saveEdit();if(!validate())return;const b=F(wa?'sWa':'sSend');const w=wa?window.open('','_blank'):null;const waTxt=wa?text():'';b.disabled=true;b.textContent=T('A enviar…','Sending…');
-    try{const r=await rpc('submit_order_v2',{p:Object.assign(payload(),wa?{notes:('[Pedido enviado também por WhatsApp] '+(ORDER.obs||'')).trim()}:{})});if(wa&&w&&!w.closed)w.location.href='https://wa.me/'+C.loja.whatsapp+'?text='+encodeURIComponent('*Referência: '+r.ref+'*\n'+waTxt);const tot=eur(Number(r.total));const cob=ORDER.env==='cobranca';const sc=shipCost()||0;
+    try{const r=await rpc('submit_order_v2',{p:Object.assign(payload(),wa?{notes:('[Pedido enviado também por WhatsApp] '+(ORDER.obs||'')).trim()}:{})});if(!r||!r.ref||/^ST-0+$/.test(r.ref))throw new Error(T('o pedido não ficou registado','the order was not registered'));if(wa&&w&&!w.closed)w.location.href='https://wa.me/'+C.loja.whatsapp+'?text='+encodeURIComponent('*Referência: '+r.ref+'*\n'+waTxt);const tot=eur(Number(r.total));const cob=ORDER.env==='cobranca';const sc=shipCost()||0;
       const mbw=r.mbway||'912 713 922',ibn=r.iban||'PT50 0035 0205 0001 0461 6009 3';const refl=`<li class="muted small">${T('Na descrição do pagamento indica a referência','In the payment description write the reference')} <b>${esc(r.ref)}</b></li>`;
       const cp=v=>`<button type="button" class="btn sm" data-copy="${esc(String(v).replace(/\s/g,''))}">${T('Copiar','Copy')}</button>`;
       const liM=`<li><span><b>MB WAY:</b> ${esc(mbw)} <span class="muted">(Dário Dias – Star Tech)</span></span>${cp(mbw)}</li>`,liI=`<li><span><b>IBAN:</b> ${esc(ibn)} <span class="muted">(Dário Dias)</span></span>${cp(ibn)}</li>`;
