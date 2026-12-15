@@ -1058,7 +1058,7 @@ function androidCfg(c,st){
   ${colorsHTML(c,st)}
   <div class="field"><div class="lab">${T('Opção de configuração','Setup option')}</div><div class="optgrid" style="margin-top:0">${[NONE,...C.opcoes].map(x=>getOpt(x.id,c)).map(x=>`<label class="opt ${st.o===x.id?'sel':''}" data-o="${x.id}"><div class="l"><span class="k">${x.id==='0'?'–':x.id}</span><b>${esc(optN(x))}</b><span class="pp">${x.p?'+'+eur(x.p):''}</span></div><span class="muted small">${esc(optT(x))}</span></label>`).join('')}</div></div>
   <div class="bigprice"><b>${eur(v.p+o.p+acsSum(c,st.ac)+(shipSel(c,st)?shipSel(c,st).p:0))}</b><span class="muted">${esc(c.name)}${v.n?' '+esc(v.n):''} ${eur(v.p)}${o.p?' + '+T('opção','option')+' '+o.id+' '+eur(o.p):''}${acsSum(c,st.ac)?' + '+T('acessórios','accessories')+' '+eur(acsSum(c,st.ac)):''}</span>${shipLine(c,st)}</div>
-  <ul class="inc">${(o.id==='0'?[T('Consola nova, na caixa','New console, boxed')]:(LANG==='pt'?C.inc_android:C.inc_android_en.map(x=>T('',x)))).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <ul class="inc">${(o.id==='0'?[T('Consola nova, aberta apenas para controlo de qualidade','New console, opened only for quality control')]:(LANG==='pt'?C.inc_android:C.inc_android_en.map(x=>T('',x)))).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   ${porqueMini(c)}
   ${acsHTML(c,st.ac,st.acc)}
   ${portesBox(c,st,v.p+o.p+acsSum(c,st.ac))}
