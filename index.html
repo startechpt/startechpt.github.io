@@ -981,7 +981,8 @@ const semStock=c=>{const k=stkC(c);return !!(k&&!k.s)};
 /* Stock por cor (app): a app manda só as cores com stock. Primeiro procura o nome exato; depois uma chave que ignora
    "Transparente"/"Full" e trata "X c/ Joystick Y" (ex.: "Full Branco" = "Branco c/ Joystick Branco", mas não "Branco c/ Joystick Preto"). */
 const cnorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
-const ckey=x=>{let s=cnorm(x).replace(/\(.*?\)/g,' ').replace(/\btransparente\b/g,' ').replace(/\bcinza\b/g,'cinzento').replace(/\s+/g,' ').trim();
+const ckey=x=>{let s=cnorm(x);if(/\bcrystal\b/.test(s))return 'crystal'; /* app: "Branco Transparente (Crystal)" = site: "Crystal" */
+  s=s.replace(/\(.*?\)/g,' ').replace(/\btransparente\b/g,' ').replace(/\bcinza\b/g,'cinzento').replace(/\s+/g,' ').trim();
   let m=s.match(/^full (\S+)$/);if(m)s=m[1];m=s.match(/^(\S+) c\/ ?joystick (\S+)$/);if(m)s=m[1]===m[2]?m[1]:m[1]+'/'+m[2];return s};
 const corOk=(c,x)=>{const k=stkC(c);if(!k)return true;if(!k.s)return false;const A=k.c||[];const nx=cnorm(x);if(A.some(a=>cnorm(a)===nx))return true;
   const site=new Set([...(c.cores||[]),...((c.variantes||[]).flatMap(v=>v.cores||[]))].map(cnorm));
