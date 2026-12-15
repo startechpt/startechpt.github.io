@@ -829,7 +829,7 @@ async function pubOrder(tok){const B=$('#pub');let r;try{r=await rpc('order_publ
   ${r.tracking?`<p style="margin-top:12px">${T('Código CTT','CTT tracking')}: <b>${esc(r.tracking)}</b></p>`:''}
   <div class="acts" style="margin-top:14px">${r.editable&&!prop?`<a class="btn" href="#e/${esc(tok)}">✏️ ${T('Alterar pedido','Change order')}</a>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${C.loja.whatsapp}?text=${encodeURIComponent('Olá! Sobre o pedido '+r.ref+':')}">WhatsApp</a></div>`;
   const ok=$('#pubOk');if(ok)ok.onclick=async()=>{ok.disabled=true;try{await rpc('order_confirm',{p_token:tok})}catch(e){}pubOrder(tok)}}
-const TRK=[['novo',['Recebido','Received']],['confirmado',['Confirmado','Confirmed']],['pago',['Pago','Paid']],['a_configurar',['A configurar e testar','Being set up & tested']],['enviado',['Enviado','Shipped']],['entregue',['Entregue','Delivered']]];
+const TRK=[['novo',['Recebido','Received']],['confirmado',['Confirmado','Confirmed']],['pago',['Pago','Paid']],['a_configurar',['A preparar e testar','Being prepared & tested']],['enviado',['Enviado','Shipped']],['entregue',['Entregue','Delivered']]];
 document.addEventListener('submit',async e=>{if(e.target.id!=='trk')return;e.preventDefault();const R=$('#trkr');R.innerHTML=`<p class="muted">${T('A procurar…','Searching…')}</p>`;
   try{const r=await rpc('order_track',{p_ref:$('#t_ref').value,p_phone4:$('#t_tel').value});if(!r||!r.ok){R.innerHTML=`<p class="esgnote">${T('Não encontrámos esse pedido. Confirma a referência e os 4 dígitos.','We could not find that order. Check the reference and the 4 digits.')}</p>`;return}
     const st=r.status==='contactado'?'novo':r.status;const idx=TRK.findIndex(x=>x[0]===st);
