@@ -252,7 +252,15 @@ img.rot.rin{opacity:0;transform:translateX(14%) scale(.94);transition:none}
 .colors button i{width:14px;height:14px;border-radius:50%;background:var(--sw,#777);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .colors button.on{border-color:var(--gold);background:#1d1910}
 .colors button.out{opacity:.55;border-style:dashed}.colors button.out.on{opacity:1}
-.seg button.out{opacity:.6;border-style:dashed}.seg button.out.on{opacity:1}.colors button small{font-size:11px;color:#e0a36a;margin-left:2px}
+.seg button.out{opacity:.6;border-style:dashed}.seg button.out.on{opacity:1}
+.sdseg button{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}
+.sdseg .sdimg{position:relative;flex:none;width:64px;height:48px}
+.sdseg .sdimg>*{display:block;width:64px;height:48px;border-radius:8px;box-sizing:border-box;object-fit:contain;background-color:#f6f4f0}
+.sdseg button.out{opacity:1;border-style:dashed;border-color:#7f1d1d}
+.sdseg button.out .sdimg>*{filter:grayscale(1);opacity:.55}
+.sdseg button.out .sdimg::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:3px;background:#ef4444;border-radius:2px;transform:rotate(-24deg);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.sdseg .sdout{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:#7f1d1d;color:#fecaca;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.sdseg button.out .sdname{text-decoration:line-through;text-decoration-color:#ef4444;text-decoration-thickness:2px;color:var(--mute)}.colors button small{font-size:11px;color:#e0a36a;margin-left:2px}
 .coresg{margin:8px 0 0;font-size:13.5px;color:#f1d48b}
 .editban{display:flex;gap:12px;align-items:center;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,#1d1910,#121014)}.editban>span{font-size:22px}.editban div{flex:1}.editban b{display:block;color:var(--gold2)}.editban small{color:var(--ink);font-size:13.5px}
 .chead .ph img{transition:opacity .18s}
@@ -981,6 +989,7 @@ const sdC=k=>SDC.find(d=>d.id===String(k||'128'))||SDC.find(d=>d.cap===cB(k));
 const sdOut=k=>{const d=sdC(k);const a=STK&&STK.acc;return !!(d&&a&&(('sd|'+d.k) in a)&&!a['sd|'+d.k])};
 const sdX=k=>(sdC(k)||{}).x||0;
 const lp=(c,k)=>(c.precos[cB(k)]||0)+sdX(k);
+const sdPic=d=>d.k==='pny-128'?`<img class="rimg lt" src="img/sd-pny-128.webp" alt="PNY Elite ${d.cap}GB">`:sdImg(d.cap,'Kioxia');
 const sdName=k=>{const d=sdC(k);return (d?d.n+' ':'')+cB(k)+'GB'};
 const sdDef=(cap,cur)=>{if(cur&&!sdOut(cur))return String(cur);const L=SDC.filter(d=>d.cap===cB(cap||cur));const ok=L.find(d=>!sdOut(d.id));return ok?ok.id:(cur&&sdC(cur)?String(cur):(L[0]||{id:'128'}).id)};
 const capMin=(c,cap)=>{const L=SDC.filter(d=>d.cap===cap);const ok=L.filter(d=>!sdOut(d.id));return Math.min(...(ok.length?ok:L).map(d=>lp(c,d.id)))};
@@ -1060,7 +1069,7 @@ function soonCfg(c,st){return `${colorsHTML(c,st)}<div class="bigprice"><b>${T('
 const colorsHTML=(c,st)=>`<div class="field"><div class="lab">${T('Cores disponíveis','Available colours')} <span class="muted small">${T('— toca para ver','— tap to preview')}</span></div><div class="colors">${(coresOf(c,st).length?coresOf(c,st):['—']).map(x=>`<button data-cor="${esc(x)}" class="${st.cor===x?'on':''}${corEsg(c,x)?' out':''}" style="--sw:${swatch(x)}"><i></i>${esc(corT(x))}${corEsg(c,x)?`<small>${T('esgotada','sold out')}</small>`:''}</button>`).join('')}</div><p class="coresg" id="coresg"${corEsg(c,st.cor)?'':' hidden'}>${T('Esta cor está esgotada. Podes pedi-la como pré-reserva: avisamos quando chegar e só pagas nessa altura.','This colour is sold out. You can order it as a pre-order: we let you know when it arrives and you only pay then.')}</p></div>`;
 function linuxCfg(c,st){
   st.cap=sdDef(st.cap,st.cap);const cb=cB(st.cap);const lid=c.lists[st.os][cb],l=C.lists[lid];const extra=cb==='64'?5:10;const same=false;
-  return `<div class="field"><div class="lab">${T('Cartão microSD','microSD card')}</div><div class="seg">${SDC.map(d=>`<button data-cap="${d.id}" class="${st.cap===d.id?'on':''}${sdOut(d.id)?' out':''}">${d.cap}GB · ${esc(d.n)}<small>${eur(lp(c,d.id))} · ${sdOut(d.id)?T('esgotado','sold out'):nf(C.lists[c.lists[st.os][d.cap]]?.n||0)+' '+T('jogos','games')}</small></button>`).join('')}</div></div>
+  return `<div class="field"><div class="lab">${T('Cartão microSD','microSD card')}</div><div class="seg sdseg">${SDC.map(d=>{const o=sdOut(d.id);return `<button data-cap="${d.id}" class="${st.cap===d.id?'on':''}${o?' out':''}"${o?` aria-label="${d.cap}GB ${esc(d.n)}: ${T('esgotado','sold out')}"`:''}><span class="sdimg">${sdPic(d)}</span><span><span class="sdname">${d.cap}GB · ${esc(d.n)}</span><small>${eur(lp(c,d.id))}${o?'':' · '+nf(C.lists[c.lists[st.os][d.cap]]?.n||0)+' '+T('jogos','games')}</small>${o?`<span class="sdout">${T('Esgotado','Sold out')}</span>`:''}</span></button>`}).join('')}</div>${SDC.some(d=>d.cap===cB(st.cap)&&!sdOut(d.id))||!sdOut(st.cap)?'':`<p class="note" style="color:#fca5a5">${T(`Os cartões de ${cB(st.cap)}GB estão esgotados: podes pedir na mesma como pré-reserva, ou escolher outro cartão.`,`The ${cB(st.cap)}GB cards are sold out: you can still order as a pre-order, or pick another card.`)}</p>`}</div>
   <div class="field"><div class="lab">${T('Sistema','System')} ${c.os.length>1?`<span class="muted small">${T('— cada sistema tem a sua lista de jogos','— each system has its own game list')}</span>`:''}</div><div class="seg">${c.os.map(o=>{const ll=C.lists[c.lists[o][cb]];return `<button data-os="${o}" class="${st.os===o?'on':''}">${esc(osName(o))}<small>${nf(ll.n)} ${T('jogos','games')}</small></button>`}).join('')}</div>
   <p class="note">${esc(osNota(st.os))}.</p></div>
   ${colorsHTML(c,st)}
@@ -1340,7 +1349,7 @@ function orderInit(){
     its.forEach(it=>{if(it.ak){const x=accFind(it.ak);if(!x)return;const im=x.a.cores&&x.a.cores.length?acImg(x.a,it.cor):x.a.img;row(im?`<img class="rimg" src="${im}" alt="">`:'',esc(accName(x,LANG))+((it.qt||1)>1?' × '+(it.qt||1):''),it.cor?esc(corT(it.cor)):'',eur(itemPrice(it)));return}
       const c=byId(it.consola);if(!c)return;const fc=c.fotos_cor||{};const f=fc[it.cor]||Object.values(fc)[0];const cim=f?`<img class="rimg" src="img/c/${f}" alt="">`:'';
       if(c.tipo==='linux'){const cap=cB(it.cap),d=sdC(it.cap)||{},x=sdX(it.cap);row(cim,esc(c.name),[it.cor?esc(corT(it.cor)):'',esc(osName(it.os||c.os[0]))].filter(Boolean).join(' · '),eur(c.precos[cap]||0));
-        row(d.k==='pny-128'?`<img class="rimg" src="img/sd-pny-128.webp" alt="PNY Elite 128GB">`:sdImg(cap,'Kioxia'),`MicroSD ${esc(d.n||'Kioxia')} ${cap}GB`,(sdOut(it.cap)?T('esgotado: pré-reserva · ','sold out: pre-order · '):'')+T('com os jogos instalados','with the games installed'),x?'+'+eur(x):T('incluído','included'));
+        row(sdPic(d.k?d:{cap,k:''}),`MicroSD ${esc(d.n||'Kioxia')} ${cap}GB`,(sdOut(it.cap)?T('esgotado: pré-reserva · ','sold out: pre-order · '):'')+T('com os jogos instalados','with the games installed'),x?'+'+eur(x):T('incluído','included'));
         row(bolsaImg(c),T('Bolsa de armazenamento + película','Storage pouch + screen protector'),'',T('oferta','free'))}
       else{const v=c.variantes[+(it.v||0)];row(cim,esc(c.name)+(v.n?' '+esc(v.n):''),it.cor?esc(corT(it.cor)):'',eur(v.p));const o=getOpt(it.o||'0',c);
         if(o.id!=='0'){row(o.cap?sdImg(o.cap,'Samsung EVO Plus'):'<i class="rimg rx">⚙️</i>',`${T('Opção','Option')} ${o.id} · ${esc(optN(o))}`,o.cap?`MicroSD Samsung EVO Plus ${o.cap>=1000?'1TB':o.cap+'GB'}${o.base?' · '+nf(o.base)+' '+T('jogos base','base games'):''}${o.escolha?' · '+T('até','up to')+' '+o.escolha+' '+T('à escolha','of your choice'):''}`:T('configuração sem cartão','setup without card'),eur(o.p))}}
