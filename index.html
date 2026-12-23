@@ -400,8 +400,11 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .fbi img{display:block;width:100%;height:356px;object-fit:cover;object-position:top}
 .lbx{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.85);display:grid;place-items:center;cursor:zoom-out}
 .lbx img{max-height:92vh;max-width:94vw;border-radius:12px}
-.pill.tag-esg{position:absolute;top:12px;left:12px;z-index:2;background:#3a3340;color:#e6dff0;border-color:#5a5263}
-.esgnote{margin-top:12px;padding:10px 14px;border-radius:12px;background:#2a2014;border:1px solid #6b5326;color:#f1d9a8;font-size:14px}
+.pill.tag-esg{position:absolute;top:12px;left:12px;z-index:2;background:#b91c1c;color:#fff;border-color:#ef4444;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.esgnote{margin-top:12px;padding:10px 14px;border-radius:12px;background:#2a1215;border:1px solid #b91c1c;color:#fecaca;font-size:14px}
+.esgpill{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;background:#b91c1c;color:#fff;font:800 13px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.cc.esg .ph img{filter:grayscale(.9);opacity:.55}
+.cc.esg .pv1 b{opacity:.6}
 .okbox{text-align:center}.okbox .okic{width:56px;height:56px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:#1f8a4c;color:#fff;font-size:30px}
 .okbox .ref{font:700 20px "Chakra Petch",sans-serif;color:var(--gold2)}
 .paylist{list-style:none;padding:0;margin:12px auto;display:inline-flex;flex-direction:column;gap:6px;text-align:left}
@@ -955,7 +958,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qk],[data-
   if(b.dataset.qk){QA[b.dataset.qk]=b.dataset.qv;if(b.dataset.qk==='niv')delete QA.pk}else if(b.hasAttribute('data-qback')){const Q=QZ();const i=Q.findIndex(x=>!QA[x.k]);if(i>0)delete QA[Q[i-1].k]}else if(b.hasAttribute('data-qreset'))Object.keys(QA).forEach(k=>delete QA[k]);else{CMP=b.dataset.qcmp.split(',');cmpSave();location.hash='#comparar';return}
   $('#app').innerHTML=quizPage();scrollTo(0,0)});
 function linuxGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço com microSD novo (Kioxia ou PNY Elite) e jogos instalados. Bolsa e película incluídas.','Price with a new microSD (Kioxia or PNY Elite) and games installed. Pouch and screen protector included.')}</p><div class="grid">${sorted(C.linux).map(c=>`
-  <a class="cc" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.linux))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
+  <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.linux))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))}${c.ecra?' · '+c.ecra:''}</div><h3>${esc(c.name)}</h3>
     <div class="chips">${c.os.length?c.os.map(o=>`<span class="pill">${esc(osName(o))}</span>`).join(''):`<span class="pill">Linux</span>`}</div>
     ${c.brevemente?`<div class="price"><small>${T('Preço a confirmar','Price to be confirmed')}</small></div><div class="muted small">${jogosTxt(c)}</div>`:pBlock(c.os.length>1?T('até','up to'):'',SDC.map(d=>({k:d.cap+'GB',b:d.n,n:capN(c,d.cap),p:lp(c,d.id),out:sdOut(d.id)})))}</a>`).join('')}</div>`}
@@ -965,7 +968,7 @@ const capN=(c,k)=>Math.max(0,...c.os.map(o=>C.lists[c.lists[o][k]]?.n||0));
 function pBlock(pre,R){const J=n=>n?`${pre?pre+' ':''}${nf(n)} ${T('jogos','games')}`:'';
   return `<div class="pv1">${R.map(r=>`<div${r.out?' class="pvout"':''}><span class="cap">${r.k}${r.b?`<i>${esc(r.b)}</i>`:''}</span><span class="j">${r.out?`<em>${T('Esgotado','Sold out')}</em>`:J(r.n)}</span><b>${eur(r.p)}</b></div>`).join('')}</div>`}
 function androidGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço da consola sozinha. Podes juntar uma opção de configuração e jogos (tabela em baixo).','Console-only price. You can add a setup and games option (table below).')}</p><div class="grid">${sorted(C.android).map(c=>`
-  <a class="cc" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
+  <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))} · ${polT(c)}</div><h3>${esc(c.name)}</h3>
     <div class="chips"><span class="pill and">Android</span>${c.variantes.length>1?c.variantes.map(v=>`<span class="pill">${esc(v.n)}</span>`).join(''):''}</div>
     ${pBlock('',[{k:T('Só consola','Console only'),n:0,p:minA(c)},...['A','B'].map(id=>{const o=getOpt(id,c);return {k:o.cap+'GB',n:o.base,p:minA(c)+o.p}})])}<div class="pmore">+ ${C.opcoes.length-2} ${T('opções: só configuração, misto ou jogos à tua escolha (até 1TB)','options: setup only, mixed or games of your choice (up to 1TB)')} ›</div></a>`).join('')}</div>
@@ -1025,7 +1028,7 @@ const corOk=(c,x)=>{const k=stkC(c);if(!k)return true;if(!k.s)return false;const
   const site=new Set([...(c.cores||[]),...((c.variantes||[]).flatMap(v=>v.cores||[]))].map(cnorm));
   if(nx==='azul gelo'&&!site.has('azul')&&!site.has('azul transparente')&&A.some(a=>cnorm(a)==='azul transparente'))return true; /* Pocket Duo: "Azul Transparente" (Ice Blue) na app = "Azul Gelo" no site */
   return A.some(a=>!site.has(cnorm(a))&&ckey(a)===ckey(x))};
-const corEsg=(c,x)=>!!stkC(c)&&!semStock(c)&&!corOk(c,x);
+const corEsg=(c,x)=>!!stkC(c)&&(semStock(c)||!corOk(c,x));
 const coresAll=(c,st)=>c.tipo==='android'&&st&&c.variantes[st.v||0]&&c.variantes[st.v||0].cores?c.variantes[st.v||0].cores:c.cores;
 const coresOf=(c,st)=>coresAll(c,st)||[];
 const cor1=(c,st)=>{const L=coresOf(c,st);return L.find(x=>corOk(c,x))||L[0]};
@@ -1061,7 +1064,7 @@ function consolePage(c){
       <div class="eyebrow">${esc(brandT(c))} · ${c.tipo==='linux'?'Linux':'Android'}</div>
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
       ${c.brevemente?`<p class="pill soon" style="margin-top:10px">${T('Brevemente disponível','Coming soon')}</p>`:''}
-      ${!c.brevemente&&semStock(c)?`<p class="esgnote">${T('Sem stock de momento','Out of stock right now')}${stkC(c).eta?' · '+esc(stkC(c).eta):''}. ${T('Podes fazer o pedido como pré-reserva: avisamos quando chegar e só pagas nessa altura.','You can order it as a pre-order: we let you know when it arrives and you only pay then.')}</p>`:''}
+      ${!c.brevemente&&semStock(c)?`<span class="esgpill">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotada','Sold out')}</span><p class="esgnote">${T('Sem stock de momento','Out of stock right now')}${stkC(c).eta?' · '+esc(stkC(c).eta):''}. ${T('Podes fazer o pedido como pré-reserva: avisamos quando chegar e só pagas nessa altura.','You can order it as a pre-order: we let you know when it arrives and you only pay then.')}</p>`:''}
       <div id="cfg">${cfgH}</div>
     </div>
   </section>
@@ -1083,7 +1086,7 @@ function linuxCfg(c,st){
   ${acsHTML(c,st.ac,st.acc)}
   ${portesBox(c,st,lp(c,st.cap)+acsSum(c,st.ac))}
   ${storeBox(l,same?T('Lista de 128GB em preparação — mostramos a de 64GB.','128GB list in preparation — showing the 64GB list.'):'')}
-  <div class="acts"><a class="btn gold" href="#pedido" data-order="${c.id}">${T('Pedir esta consola','Order this console')}</a><a class="btn" href="#shelf">${T('Ver os','See the')} ${nf(l.n)} ${T('jogos','games')} ↓</a></div>`;
+  <div class="acts"><a class="btn gold" href="#pedido" data-order="${c.id}">${semStock(c)?T('Pré-reservar esta consola','Pre-order this console'):T('Pedir esta consola','Order this console')}</a><a class="btn" href="#shelf">${T('Ver os','See the')} ${nf(l.n)} ${T('jogos','games')} ↓</a></div>`;
 }
 const NONE={id:'0',nome:'Só a consola',en:'Console only',p:0,txt:'Sem configuração, sem cartão e sem jogos.',txten:'No setup, no card and no games.',escolha:0,base:0,lista:null};
 const getOpt=(id,c)=>{const o=id==='0'?NONE:C.opcoes.find(x=>x.id===id)||NONE;const lid=(c&&c.listas&&o.lista&&c.listas[o.lista])||o.lista;if(!lid||!C.lists[lid]||!o.base)return o;
@@ -1103,7 +1106,7 @@ function androidCfg(c,st){
   ${portesBox(c,st,v.p+o.p+acsSum(c,st.ac))}
   ${l&&o.base?storeBox(l,'',o.cap):''}
   ${o.escolha?`<div id="pickA"></div>`:''}
-  <div class="acts"><a class="btn gold" href="#pedido" data-order="${c.id}">${T('Pedir esta consola','Order this console')}</a>${l&&o.base?`<a class="btn" href="#shelf">${T('Ver jogos base incluídos','See included base games')} ↓</a>`:''}</div>`;
+  <div class="acts"><a class="btn gold" href="#pedido" data-order="${c.id}">${semStock(c)?T('Pré-reservar esta consola','Pre-order this console'):T('Pedir esta consola','Order this console')}</a>${l&&o.base?`<a class="btn" href="#shelf">${T('Ver jogos base incluídos','See included base games')} ↓</a>`:''}</div>`;
 }
 function storeBox(l,msg,cap){
   const capG=cap?C.cap_samsung[cap]:l.capreal;const sis=l.sistema,ex=l.extras,jg=l.jogos,free=capG-sis-ex-jg;const pc=x=>Math.max(0,x/capG*100).toFixed(2)+'%';
