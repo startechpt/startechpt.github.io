@@ -110,6 +110,9 @@ nav a:hover,nav a.on{color:var(--ink);background:var(--card)}
 .pv1 .cap{font:600 12px Inter;padding:3px 8px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .pv1 .j{font-size:13px;color:var(--mute)}
 .pv1 b{font:700 20px "Chakra Petch",sans-serif;color:var(--gold2);white-space:nowrap}
+.pv1 .cap i{font-style:normal;font-weight:500;color:var(--mute);margin-left:5px}
+.pv1 .pvout .cap,.pv1 .pvout b{opacity:.5;text-decoration:line-through;text-decoration-color:#ef4444;text-decoration-thickness:2px}
+.pv1 .pvout em{font-style:normal;font:800 11px Inter;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#7f1d1d;color:#fecaca}
 .cc .soon{position:absolute;top:12px;right:12px}
 .noph{width:130px;height:110px;border:2px dashed var(--gold3);border-radius:18px;display:grid;place-items:center;color:var(--gold3);font:600 14px "Chakra Petch"}
 /* tabela opções */
@@ -253,6 +256,7 @@ img.rot.rin{opacity:0;transform:translateX(14%) scale(.94);transition:none}
 .colors button.on{border-color:var(--gold);background:#1d1910}
 .colors button.out{opacity:.55;border-style:dashed}.colors button.out.on{opacity:1}
 .seg button.out{opacity:.6;border-style:dashed}.seg button.out.on{opacity:1}
+.sdseg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .sdseg button{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}
 .sdseg .sdimg{position:relative;flex:none;width:64px;height:48px}
 .sdseg .sdimg>*{display:block;width:64px;height:48px;border-radius:8px;box-sizing:border-box;object-fit:contain;background-color:#f6f4f0}
@@ -954,12 +958,12 @@ function linuxGrid(){return `<p class="muted" style="margin-top:14px">${T('Preç
   <a class="cc" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.linux))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))}${c.ecra?' · '+c.ecra:''}</div><h3>${esc(c.name)}</h3>
     <div class="chips">${c.os.length?c.os.map(o=>`<span class="pill">${esc(osName(o))}</span>`).join(''):`<span class="pill">Linux</span>`}</div>
-    ${c.brevemente?`<div class="price"><small>${T('Preço a confirmar','Price to be confirmed')}</small></div><div class="muted small">${jogosTxt(c)}</div>`:pBlock(c.os.length>1?T('até','up to'):'',['64','128'].map(k=>({k:k+'GB',n:capN(c,k),p:capMin(c,k)})))}</a>`).join('')}</div>`}
+    ${c.brevemente?`<div class="price"><small>${T('Preço a confirmar','Price to be confirmed')}</small></div><div class="muted small">${jogosTxt(c)}</div>`:pBlock(c.os.length>1?T('até','up to'):'',SDC.map(d=>({k:d.cap+'GB',b:d.n,n:capN(c,d.cap),p:lp(c,d.id),out:sdOut(d.id)})))}</a>`).join('')}</div>`}
 // jogos por cartão (o maior entre os sistemas disponíveis)
 const capN=(c,k)=>Math.max(0,...c.os.map(o=>C.lists[c.lists[o][k]]?.n||0));
 // bloco de preços dos cartões da montra: cada opção numa linha (capacidade · nº de jogos · preço)
 function pBlock(pre,R){const J=n=>n?`${pre?pre+' ':''}${nf(n)} ${T('jogos','games')}`:'';
-  return `<div class="pv1">${R.map(r=>`<div><span class="cap">${r.k}</span><span class="j">${J(r.n)}</span><b>${eur(r.p)}</b></div>`).join('')}</div>`}
+  return `<div class="pv1">${R.map(r=>`<div${r.out?' class="pvout"':''}><span class="cap">${r.k}${r.b?`<i>${esc(r.b)}</i>`:''}</span><span class="j">${r.out?`<em>${T('Esgotado','Sold out')}</em>`:J(r.n)}</span><b>${eur(r.p)}</b></div>`).join('')}</div>`}
 function androidGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço da consola sozinha. Podes juntar uma opção de configuração e jogos (tabela em baixo).','Console-only price. You can add a setup and games option (table below).')}</p><div class="grid">${sorted(C.android).map(c=>`
   <a class="cc" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))} · ${polT(c)}</div><h3>${esc(c.name)}</h3>
