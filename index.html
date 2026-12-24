@@ -97,6 +97,10 @@ nav a:hover,nav a.on{color:var(--ink);background:var(--card)}
 .cc:hover{border-color:var(--gold3);transform:translateY(-2px)}
 .cc .ph{height:170px;display:grid;place-items:center;background:radial-gradient(54% 66% at 50% 52%,#b0a699 0%,#6c6359 34%,#2a262c 70%,transparent 94%);border-radius:14px}
 .cc .ph img{max-height:150px;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.ph.phf{padding:0!important;overflow:hidden;background:#ececef!important}
+.ph.phf>img:not(.sdov){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;filter:none!important}
+.cc .ph.phf{height:190px}
+.chead .ph.phf{aspect-ratio:1/1;min-height:0;max-height:520px}
 .cc .brandl{font-size:13px;color:var(--mute)}
 .cc h3{font-size:21px}
 .cc .price{font:700 22px "Chakra Petch",sans-serif;color:var(--gold2)}
@@ -591,6 +595,8 @@ setInterval(()=>{if(document.hidden)return;const vh=innerHeight;let k=0;
   document.querySelectorAll('img.rot').forEach(im=>{const r=im.getBoundingClientRect();if(r.bottom<0||r.top>vh||!r.width)return;
     const L=im.dataset.rot.split('|'),n=(+im.dataset.ri+1)%L.length,src='img/c/'+L[n];const pre=new Image();
     setTimeout(()=>{pre.onload=()=>{im.classList.add('rout');setTimeout(()=>{im.src=src;im.dataset.ri=n;im.classList.remove('rout');im.classList.add('rin');requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.remove('rin')))},380)};pre.src=src},k++*220)})},3600);
+/* consolas com fotos de estúdio completas (com fundo): mostram-se a encher a caixa */
+const PHF=new Set(['rp6','rp-duo','rp-flip2','rg557','odin2-portal','thor']);const phf=c=>(c.fotos_full||PHF.has(c.id))?' phf':'';
 const fotoSrc=(c,cor)=>cor&&c.fotos_cor&&c.fotos_cor[cor]?'img/c/'+c.fotos_cor[cor]:'';
 const photo=(c,cor,id)=>{cor=cor||(c.fotos_cor?c.cores.find(x=>c.fotos_cor[x]):null);const s=fotoSrc(c,cor)||(c.fotos_cor&&Object.values(c.fotos_cor)[0]?'img/c/'+Object.values(c.fotos_cor)[0]:'');return s?`<img ${id?`id="${id}"`:''} src="${s}" alt="${esc(c.name)}" loading="lazy">`:`<div class="noph">${esc(c.name)}</div>`};
 const cov=c=>{if(!c)return '';const[id,k]=c.split(':');const n=+k;return `<i class="spr" style="background-image:url(cv/${id}.webp);background-position:${(n%10)/9*100}% ${Math.floor(n/10)/15*100}%"></i>`};
@@ -955,7 +961,7 @@ function quizPick(){const need=QA.niv==='poke'?({'1':1,'1d':1,'3':3,'5':5}[QA.pk
 const FMTN={vertical:['Vertical','Vertical'],horizontal:['Horizontal','Horizontal'],concha:['Concha','Clamshell'],duplo:['Dois ecrãs','Two screens'],deslizante:['Deslizante','Slider']};
 function quizResult(){const {picks,rest,notes}=quizPick();
   const card=([c,lab])=>{const why=[];if(QA.fmt!=='any'&&(c.formato===QA.fmt))why.push(T('Formato que preferes','Your preferred form factor'));if(QA.tam!=='any'&&tamOf(c)===QA.tam)why.push(T('Tamanho de ecrã certo','The right screen size'));if(c.formato==='duplo'&&['1d','3','5'].includes(QA.pk))why.push(T('Dois ecrãs, como a DS e a 3DS','Two screens, like the DS and 3DS'));if(c.etiqueta==='mais')why.push(T('Das mais vendidas','One of our best sellers'));if(c.etiqueta==='nova')why.push(T('Novidade','New arrival'));
-    return `<a class="qr" href="#c/${c.id}"><span class="pill qlab">${lab}</span><div class="ph">${rotPhoto(c)}</div><h3>${esc(c.name)}</h3><div class="price">${T('desde','from')} ${eur(baseP(c))} <small>${c.tipo==='linux'?T('64GB com jogos','64GB with games'):T('só consola','console only')}</small></div>${c.tipo==='android'?`<p class="muted small" style="margin:0">${T('desde','from')} <b>${eur(readyP(c))}</b> ${T('configurada e com jogos','set up and with games')}</p>`:''}
+    return `<a class="qr" href="#c/${c.id}"><span class="pill qlab">${lab}</span><div class="ph${phf(c)}">${rotPhoto(c)}</div><h3>${esc(c.name)}</h3><div class="price">${T('desde','from')} ${eur(baseP(c))} <small>${c.tipo==='linux'?T('64GB com jogos','64GB with games'):T('só consola','console only')}</small></div>${c.tipo==='android'?`<p class="muted small" style="margin:0">${T('desde','from')} <b>${eur(readyP(c))}</b> ${T('configurada e com jogos','set up and with games')}</p>`:''}
     <p class="qem">${esc(T(...(c.emula||['',''])))}</p><div class="chips"><span class="pill">${polT(c)}</span><span class="pill">${T(...(FMTN[c.formato]||['','']))}</span><span class="pill ${c.tipo==='android'?'and':''}">${c.tipo==='linux'?'Linux':'Android'}</span></div>${why.length?`<ul>${why.slice(0,3).map(w=>`<li>${w}</li>`).join('')}</ul>`:''}<span class="btn gold sm">${T('Ver consola','View console')}</span></a>`};
   return `<div class="wrap"><a class="back" href="#consolas">← ${T('Todas as consolas','All consoles')}</a><section class="band quiz"><div class="eyebrow">${T('Sugestões para ti','Suggestions for you')}</div><h2>${picks.length?T('Estas consolas servem para o que queres','These consoles fit what you want'):T('Não encontrámos uma consola','We couldn’t find a console')}</h2>
   <p class="muted">${T('Ordenadas por preço: uma opção mais em conta, uma com a melhor relação qualidade/preço e a de topo. A escolha certa depende do que mais valorizas.','Sorted by price: a budget option, the best value and the top one. The right pick depends on what you value most.')}</p>
@@ -967,7 +973,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qk],[data-
   if(b.dataset.qk){QA[b.dataset.qk]=b.dataset.qv;if(b.dataset.qk==='niv')delete QA.pk}else if(b.hasAttribute('data-qback')){const Q=QZ();const i=Q.findIndex(x=>!QA[x.k]);if(i>0)delete QA[Q[i-1].k]}else if(b.hasAttribute('data-qreset'))Object.keys(QA).forEach(k=>delete QA[k]);else{CMP=b.dataset.qcmp.split(',');cmpSave();location.hash='#comparar';return}
   $('#app').innerHTML=quizPage();scrollTo(0,0)});
 function linuxGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço com microSD novo (Kioxia ou PNY Elite) e jogos instalados. Bolsa e película incluídas.','Price with a new microSD (Kioxia or PNY Elite) and games installed. Pouch and screen protector included.')}</p><div class="grid">${sorted(C.linux).map(c=>`
-  <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.linux))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
+  <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.linux))}${cmpBtn(c)}<div class="ph${phf(c)}">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))}${c.ecra?' · '+c.ecra:''}</div><h3>${esc(c.name)}</h3>
     <div class="chips">${c.os.length?c.os.map(o=>`<span class="pill">${esc(osName(o))}</span>`).join(''):`<span class="pill">Linux</span>`}</div>
     ${c.brevemente?`<div class="price"><small>${T('Preço a confirmar','Price to be confirmed')}</small></div><div class="muted small">${jogosTxt(c)}</div>`:pBlock(c.os.length>1?T('até','up to'):'',SDC.map(d=>({k:d.cap+'GB',b:d.n,n:capN(c,d.cap),p:lp(c,d.id),out:sdOut(d.id)})))}</a>`).join('')}</div>`}
@@ -977,7 +983,7 @@ const capN=(c,k)=>Math.max(0,...c.os.map(o=>C.lists[c.lists[o][k]]?.n||0));
 function pBlock(pre,R){const J=n=>n?`${pre?pre+' ':''}${nf(n)} ${T('jogos','games')}`:'';
   return `<div class="pv1">${R.map(r=>`<div${r.out?' class="pvout"':''}><span class="cap">${r.k}${r.b?`<i>${esc(r.b)}</i>`:''}</span><span class="j">${r.out?`<em>${T('Esgotado','Sold out')}</em>`:J(r.n)}</span><b>${eur(r.p)}</b></div>`).join('')}</div>`}
 function androidGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço da consola sozinha. Podes juntar uma opção de configuração e jogos (tabela em baixo).','Console-only price. You can add a setup and games option (table below).')}</p><div class="grid">${sorted(C.android).map(c=>`
-  <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph">${rotPhoto(c)}</div>
+  <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph${phf(c)}">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))} · ${polT(c)}</div><h3>${esc(c.name)}</h3>
     <div class="chips"><span class="pill and">Android</span>${c.variantes.length>1?c.variantes.map(v=>`<span class="pill">${esc(v.n)}</span>`).join(''):''}</div>
     ${pBlock('',[{k:T('Só consola','Console only'),n:0,p:minA(c)},...['A','B'].map(id=>{const o=getOpt(id,c);return {k:o.cap+'GB',n:o.base,p:minA(c)+o.p}})])}<div class="pmore">+ ${C.opcoes.length-2} ${T('opções: só configuração, misto ou jogos à tua escolha (até 1TB)','options: setup only, mixed or games of your choice (up to 1TB)')} ›</div></a>`).join('')}</div>
@@ -1069,7 +1075,7 @@ function consolePage(c){
   const cfgH=c.brevemente&&c.tipo==='linux'?soonCfg(c,st):c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);
   return `<div class="wrap"><a class="back" href="#consolas">← ${T('Todas as consolas','All consoles')}</a>
   <section class="chead">
-    <div class="ph">${photo(c,st.cor,'cph')}${c.tipo==='linux'&&!c.brevemente?`<img id="sdov" class="sdov${sdOut(st.cap)?' out':''}" src="${sdSrc(sdC(sdDef(st.cap,st.cap)))}" alt="">`:''}</div>
+    <div class="ph${phf(c)}">${photo(c,st.cor,'cph')}${c.tipo==='linux'&&!c.brevemente?`<img id="sdov" class="sdov${sdOut(st.cap)?' out':''}" src="${sdSrc(sdC(sdDef(st.cap,st.cap)))}" alt="">`:''}</div>
     <div>
       <div class="eyebrow">${esc(brandT(c))} · ${c.tipo==='linux'?'Linux':'Android'}</div>
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
