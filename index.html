@@ -356,6 +356,8 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .pill.tag-mais{background:var(--gold);color:#1b1408;border-color:var(--gold)}
 .pill.tag-nova{background:#2a6df4;color:#fff;border-color:#2a6df4}
 .pill.tag-preco{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
+.cc .pill.tag-promo{position:absolute;top:12px;left:12px;z-index:2}
+.pill.tag-promo{background:#e0462f;color:#fff;border-color:#e0462f;font-weight:800}
 .cmpb{position:absolute;top:10px;right:10px;z-index:3;font:600 12px Inter,sans-serif;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(15,14,16,.85);color:var(--mute);cursor:pointer}
 .cmpb:hover{color:#fff;border-color:var(--gold2)}.cmpb.on{background:var(--gold);color:#1b1408;border-color:var(--gold)}
 #cmpbar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);transition:transform .25s;z-index:50;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:#17151a;border:1px solid var(--gold2);box-shadow:0 10px 40px rgba(0,0,0,.5);max-width:calc(100% - 24px)}
@@ -697,7 +699,7 @@ const baseP=c=>c.tipo==='linux'?c.precos['64']:minA(c);
 function sorted(L){const k=S.sort||'pa';const a=[...L];if(k==='pa')a.sort((x,y)=>baseP(x)-baseP(y)||x.pol-y.pol);if(k==='pd')a.sort((x,y)=>baseP(y)-baseP(x));if(k==='ec')a.sort((x,y)=>y.pol-x.pol||baseP(x)-baseP(y));if(k==='em')a.sort((x,y)=>x.pol-y.pol||baseP(x)-baseP(y));return a}
 const polT=c=>String(c.pol).replace('.',',')+'"';
 const ETQ={mais:['Mais vendida','Best seller'],nova:['Novidade','New'],preco:['Melhor preço','Best price']};
-function badge(c,L){let e=c.etiqueta;const live=L.filter(x=>!x.brevemente);if(!e&&baseP(c)===Math.min(...live.map(baseP)))e='preco';return e&&ETQ[e]?`<span class="pill tag-${e}">${T(...ETQ[e])}</span>`:''}
+function badge(c,L){if(c.promo)return `<span class="pill tag-promo">${T('Promoção','Sale')} −${eur(c.promo)}</span>`;let e=c.etiqueta;const live=L.filter(x=>!x.brevemente);if(!e&&baseP(c)===Math.min(...live.map(baseP)))e='preco';return e&&ETQ[e]?`<span class="pill tag-${e}">${T(...ETQ[e])}</span>`:''}
 let CMP=(()=>{try{return JSON.parse(localStorage.getItem('st_cmp')||'[]')}catch(e){return []}})();
 const cmpSave=()=>{try{localStorage.setItem('st_cmp',JSON.stringify(CMP))}catch(e){}};
 const cmpBtn=c=>`<button type="button" class="cmpb ${CMP.includes(c.id)?'on':''}" data-cmp="${c.id}" title="${T('Comparar','Compare')}">${CMP.includes(c.id)?'✓ ':'+ '}${T('Comparar','Compare')}</button>`;
@@ -1063,6 +1065,7 @@ function consolePage(c){
     <div>
       <div class="eyebrow">${esc(brandT(c))} · ${c.tipo==='linux'?'Linux':'Android'}</div>
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
+      ${c.promo&&!semStock(c)?`<p style="margin:0 0 8px"><span class="pill tag-promo">${T('Promoção','Sale')} −${eur(c.promo)}</span> <span class="muted small">${T('já descontado no preço · até esgotar o stock','already taken off the price · while stock lasts')}</span></p>`:''}
       ${c.brevemente?`<p class="pill soon" style="margin-top:10px">${T('Brevemente disponível','Coming soon')}</p>`:''}
       ${!c.brevemente&&semStock(c)?`<span class="esgpill">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotada','Sold out')}</span><p class="esgnote">${T('Sem stock de momento','Out of stock right now')}${stkC(c).eta?' · '+esc(stkC(c).eta):''}. ${T('Podes fazer o pedido como pré-reserva: avisamos quando chegar e só pagas nessa altura.','You can order it as a pre-order: we let you know when it arrives and you only pay then.')}</p>`:''}
       <div id="cfg">${cfgH}</div>
@@ -1500,6 +1503,7 @@ function applyPrices(P){if(!P)return false;let n=0;const num=v=>{const x=Number(
   (C.avulsos||[]).forEach(a=>{const v=num(acc['avulso|'+a.id]);if(v!=null&&a.p!==v){a.p=v;n++}});
   SDC.forEach(d=>{const v=num(acc['sd|'+d.k]);if(v!=null&&d.x!==v){d.x=v;n++}});
   (C.opcoes||[]).forEach(o=>{const v=num((P.opcoes||{})[o.id]);if(v!=null&&o.p!==v){o.p=v;n++}});
+  (C.linux||[]).concat(C.android||[]).forEach(c=>{const v=num((P.promo||{})[c.id]);if(v!==(c.promo||null)){c.promo=v;n++}});
   return n>0}
 </script>
 <div id="stCk" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:560px;margin:0 auto;background:#17151a;border:1px solid #8a6a2a;border-radius:16px;padding:14px 16px;color:#f4efe6;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)">
