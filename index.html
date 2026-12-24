@@ -259,7 +259,14 @@ img.rot.rin{opacity:0;transform:translateX(14%) scale(.94);transition:none}
 .sdseg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .sdseg button{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}
 .sdseg .sdimg{position:relative;flex:none;width:64px;height:48px}
-.sdseg .sdimg>*{display:block;width:64px;height:48px;border-radius:8px;box-sizing:border-box;object-fit:contain;background-color:#f6f4f0}
+.sdseg .sdimg>*{display:block;width:64px;height:48px;border-radius:8px;box-sizing:border-box;object-fit:contain}
+.sdseg .sdimg>img.sdc,.rimg.sdc{background:none;padding:2px}
+.chead .ph{position:relative}
+.sdov{position:absolute;right:6%;bottom:8%;width:26%;max-width:150px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transform:rotate(-8deg);transition:opacity .25s}
+.sdov.pop{animation:sdpop .45s ease-out}@keyframes sdpop{from{transform:rotate(-8deg) translateY(18px) scale(.85);opacity:0}to{transform:rotate(-8deg);opacity:1}}
+.sdov.out{filter:grayscale(1) drop-shadow(0 8px 14px rgba(0,0,0,.55));opacity:.55}
+@media (prefers-reduced-motion:reduce){.sdov.pop{animation:none}}
+.acard img{background:radial-gradient(70% 70% at 50% 50%,#f4f1eb,#d9d4cb);border-radius:12px;padding:8px;box-sizing:border-box}
 .sdseg button.out{opacity:1;border-style:dashed;border-color:#7f1d1d}
 .sdseg button.out .sdimg>*{filter:grayscale(1);opacity:.55}
 .sdseg button.out .sdimg::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:3px;background:#ef4444;border-radius:2px;transform:rotate(-24deg);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
@@ -998,7 +1005,8 @@ const sdC=k=>SDC.find(d=>d.id===String(k||'128'))||SDC.find(d=>d.cap===cB(k));
 const sdOut=k=>{const d=sdC(k);const a=STK&&STK.acc;return !!(d&&a&&(('sd|'+d.k) in a)&&!a['sd|'+d.k])};
 const sdX=k=>(sdC(k)||{}).x||0;
 const lp=(c,k)=>(c.precos[cB(k)]||0)+sdX(k);
-const sdPic=d=>d.k==='pny-128'?`<img class="rimg lt" src="img/sd-pny-128.webp" alt="PNY Elite ${d.cap}GB">`:sdImg(d.cap,'Kioxia');
+const sdSrc=d=>d&&d.k?`img/sd-${d.k}.webp`:'';
+const sdPic=d=>d&&d.k?`<img class="rimg sdc" src="${sdSrc(d)}" alt="${esc(d.n)} ${d.cap}GB">`:sdImg(d.cap,'Kioxia');
 const sdName=k=>{const d=sdC(k);return (d?d.n+' ':'')+cB(k)+'GB'};
 const sdDef=(cap,cur)=>{if(cur&&!sdOut(cur))return String(cur);const L=SDC.filter(d=>d.cap===cB(cap||cur));const ok=L.find(d=>!sdOut(d.id));return ok?ok.id:(cur&&sdC(cur)?String(cur):(L[0]||{id:'128'}).id)};
 const capMin=(c,cap)=>{const L=SDC.filter(d=>d.cap===cap);const ok=L.filter(d=>!sdOut(d.id));return Math.min(...(ok.length?ok:L).map(d=>lp(c,d.id)))};
@@ -1061,7 +1069,7 @@ function consolePage(c){
   const cfgH=c.brevemente&&c.tipo==='linux'?soonCfg(c,st):c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);
   return `<div class="wrap"><a class="back" href="#consolas">← ${T('Todas as consolas','All consoles')}</a>
   <section class="chead">
-    <div class="ph">${photo(c,st.cor,'cph')}</div>
+    <div class="ph">${photo(c,st.cor,'cph')}${c.tipo==='linux'&&!c.brevemente?`<img id="sdov" class="sdov${sdOut(st.cap)?' out':''}" src="${sdSrc(sdC(sdDef(st.cap,st.cap)))}" alt="">`:''}</div>
     <div>
       <div class="eyebrow">${esc(brandT(c))} · ${c.tipo==='linux'?'Linux':'Android'}</div>
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
@@ -1469,7 +1477,7 @@ function bindConsole(c){
     if(b.dataset.ship){const[d,m]=b.dataset.ship.split('|');st.ship={d,m};cfg.innerHTML=c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);pick();return}
     if(b.dataset.order){ORDER.cart=ORDER.cart||[];if(ORDER.consola&&ORDER.cor&&ORDER.consola!==c.id)ORDER.cart.push(itemOf());if(ORDER.consola!==c.id){ORDER.extras=[];if(c.tipo==='android')ORDER.jogosA=ORDER.jogosA||[]}ORDER.consola=c.id;ORDER.cor=st.cor;ORDER.ac=st.ac||[];ORDER.acc=st.acc||{};if(st.ship){if((st.ship.d==='es')!==(ORDER.dest==='es'))ORDER.cp='';ORDER.env=st.ship.m;ORDER.dest=st.ship.d==='cont'||st.ship.d==='es'?st.ship.d:(ORDER.dest==='madeira'?'madeira':'acores');if(st.ship.d==='es')ORDER.pag='transf';else if(st.ship.m==='cobranca')ORDER.pag='cobranca';else if(ORDER.pag==='cobranca')ORDER.pag=''}if(c.tipo==='linux'){ORDER.cap=st.cap;ORDER.os=st.os}else{ORDER.v=st.v;ORDER.o=st.o}save();return}
     if(b.dataset.cor!=null){st.cor=b.dataset.cor;st.cu=1;$$('[data-cor]',cfg).forEach(x=>x.classList.toggle('on',x===b));const ce=$('#coresg');if(ce)ce.hidden=!corEsg(c,st.cor);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src&&im.getAttribute('src')!==src){im.style.opacity=0;setTimeout(()=>{im.src=src;im.onload=()=>im.style.opacity=1},160)}return}
-    if(b.dataset.cap)st.cap=b.dataset.cap;if(b.dataset.os)st.os=b.dataset.os;if(b.dataset.v){st.v=+b.dataset.v;const cs=coresOf(c,st);if(!cs.includes(st.cor)){st.cor=cor1(c,st);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src)im.src=src}}if(b.dataset.o)st.o=b.dataset.o;
+    if(b.dataset.cap){st.cap=b.dataset.cap;const ov=$('#sdov');if(ov){ov.src=sdSrc(sdC(st.cap));ov.classList.toggle('out',sdOut(st.cap));ov.classList.remove('pop');void ov.offsetWidth;ov.classList.add('pop')}}if(b.dataset.os)st.os=b.dataset.os;if(b.dataset.v){st.v=+b.dataset.v;const cs=coresOf(c,st);if(!cs.includes(st.cor)){st.cor=cor1(c,st);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src)im.src=src}}if(b.dataset.o)st.o=b.dataset.o;
     cfg.innerHTML=c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);pick();shelf(c)};
   pick();
 }
