@@ -97,10 +97,11 @@ nav a:hover,nav a.on{color:var(--ink);background:var(--card)}
 .cc:hover{border-color:var(--gold3);transform:translateY(-2px)}
 .cc .ph{height:170px;display:grid;place-items:center;background:radial-gradient(54% 66% at 50% 52%,#b0a699 0%,#6c6359 34%,#2a262c 70%,transparent 94%);border-radius:14px}
 .cc .ph img{max-height:150px;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
-.ph.phf{padding:0!important;overflow:hidden;background:#ececef!important}
-.ph.phf>img:not(.sdov){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;filter:none!important}
-.cc .ph.phf{height:190px}
-.chead .ph.phf{aspect-ratio:1/1;min-height:0;max-height:520px}
+.ph.phf{padding:0!important;overflow:hidden;background:#fff!important}
+.ph.phf>img:not(.sdov){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;filter:none!important}
+.cc .ph.phf{height:auto!important;aspect-ratio:3/2;display:block!important}
+.chead .ph.phf{min-height:0;height:auto}
+.chead .ph.phf>img:not(.sdov){height:auto!important;max-height:520px!important}
 .cc .brandl{font-size:13px;color:var(--mute)}
 .cc h3{font-size:21px}
 .cc .price{font:700 22px "Chakra Petch",sans-serif;color:var(--gold2)}
