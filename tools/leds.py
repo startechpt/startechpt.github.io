@@ -23,6 +23,19 @@ def mask(a,xf,ymin,abxy=0,bot=0.9,hues=None):
         if px<10 or h<5 or w<4: continue
         if px/(h*w)<0.5 and h<0.35*H and w<0.3*W: keep[sl]|=c
     return ndimage.binary_dilation(keep,iterations=2)&(A>200)
+def ring_fill(a,m):
+    """Completa cada anel: ajusta uma elipse ao arco detetado e preenche a coroa inteira."""
+    A=a[...,3];lab,n=ndimage.label(ndimage.binary_dilation(m,iterations=4));out=np.zeros_like(m);H,W=m.shape
+    for i in range(1,n+1):
+        ys,xs=np.where((lab==i)&m)
+        if len(xs)<20: continue
+        (cx,cy),(w,h),ang=cv2.fitEllipse(np.c_[xs,ys].astype(np.float32))
+        r=max(w,h)/2
+        if r>0.12*W: (cx,cy),r=cv2.minEnclosingCircle(np.c_[xs,ys].astype(np.float32))
+        yy,xx=np.ogrid[:H,:W];d=np.sqrt((xx-cx)**2+(yy-cy)**2)
+        out|=(d>r*0.70)&(d<r*1.06)&(A>200)
+    return out
+RING={'odin3-portal'}
 def run(name):
     cid=next((k for k in sorted(CFG,key=len,reverse=True) if name.startswith(k+'-')),None)
     if not cid: return None
@@ -31,6 +44,7 @@ def run(name):
         p=f'img/{d}/{name}.webp'
         if not os.path.exists(p): continue
         a=np.array(Image.open(p).convert('RGBA'));m=mask(a,xf,ymin,abxy,bot,hues)
+        if cid in RING: m=ring_fill(a,m)
         al=cv2.GaussianBlur((m*255).astype(np.uint8),(3,3),0);ov=a.copy();ov[...,3]=np.minimum(al,a[...,3])
         os.makedirs(f'img/led/{d}',exist_ok=True);Image.fromarray(ov).save(f'img/led/{d}/{name}.webp',quality=90,method=6);out.append(int(m.sum()))
     return out
