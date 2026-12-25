@@ -24,18 +24,37 @@ def mask(a,xf,ymin,abxy=0,bot=0.9,hues=None):
         if px/(h*w)<0.5 and h<0.35*H and w<0.3*W: keep[sl]|=c
     return ndimage.binary_dilation(keep,iterations=2)&(A>200)
 def ring_fill(a,m):
-    """Completa cada anel: ajusta uma elipse ao arco detetado e preenche a coroa inteira."""
-    A=a[...,3];lab,n=ndimage.label(ndimage.binary_dilation(m,iterations=4));out=np.zeros_like(m);H,W=m.shape
+    """Anel completo: ajuste de círculo por mínimos quadrados a cada arco detetado (funciona com meias-luas)
+    e pinta a coroa inteira. Só os 2 anéis principais; ignora pedaços soltos."""
+    A=a[...,3];H,W=m.shape;lab,n=ndimage.label(ndimage.binary_dilation(m,iterations=2))
+    comps=[]
     for i in range(1,n+1):
         ys,xs=np.where((lab==i)&m)
-        if len(xs)<20: continue
-        (cx,cy),(w,h),ang=cv2.fitEllipse(np.c_[xs,ys].astype(np.float32))
-        r=max(w,h)/2
-        if r>0.12*W: (cx,cy),r=cv2.minEnclosingCircle(np.c_[xs,ys].astype(np.float32))
-        yy,xx=np.ogrid[:H,:W];d=np.sqrt((xx-cx)**2+(yy-cy)**2)
-        out|=(d>r*0.70)&(d<r*1.06)&(A>200)
+        if len(xs)>=25: comps.append((len(xs),xs.astype(float),ys.astype(float)))
+    if not comps: return np.zeros_like(m)
+    comps.sort(key=lambda c:-c[0]);big=comps[0][0]
+    out=np.zeros_like(m);yy,xx=np.ogrid[:H,:W]
+    fits=[]
+    for px,xs,ys in comps[:4]:
+        if px<0.25*big: continue
+        M=np.c_[xs,ys,np.ones_like(xs)];sol=np.linalg.lstsq(M,xs**2+ys**2,rcond=None)[0];cx,cy=sol[0]/2,sol[1]/2
+        d=np.sqrt((xs-cx)**2+(ys-cy)**2)
+        if not(0<cx<W and 0<cy<H) or np.percentile(d,95)<0.012*W or np.percentile(d,95)>0.09*W: continue
+        cov=len(np.unique(np.round(np.degrees(np.arctan2(ys-cy,xs-cx))/10)))   # cobertura angular (36 = anel inteiro)
+        fits.append([cov,px,xs,ys,cx,cy,np.median(d),np.percentile(d,95),np.percentile(d,5)])
+    if not fits: return out
+    fits.sort(key=lambda f:(-f[0],-f[1]));fits=fits[:2]
+    ref=fits[0];Rm=ref[6];ro_k=ref[7]/Rm;ri_k=max(ref[8]/Rm,0.76*ro_k)
+    for f in fits:
+        _,_,xs,ys,cx,cy=f[:6]
+        if f is not ref:   # centro com raio fixo (igual ao anel completo): resolve anéis meio tapados pelo stick
+            for _ in range(30):
+                dx,dy=xs-cx,ys-cy;dd=np.sqrt(dx*dx+dy*dy)+1e-6;cx=np.mean(xs-Rm*dx/dd);cy=np.mean(ys-Rm*dy/dd)
+        D=np.sqrt((xx-cx)**2+(yy-cy)**2);out|=(D>Rm*ri_k*0.98)&(D<Rm*ro_k*1.04)&(A>200)
+        out|=ndimage.binary_dilation(m,iterations=1)&(D<Rm*ro_k*1.25)   # luz detetada fora da coroa (ex.: anel largo)
     return out
-RING={'odin3-portal'}
+RING=set(CFG)-{'rp-flip2','thor'}
+NO_RING={'odin3-portal-branco'}  # LED quase todo tapado pelo stick: pintar só a luz visível
 def run(name):
     cid=next((k for k in sorted(CFG,key=len,reverse=True) if name.startswith(k+'-')),None)
     if not cid: return None
@@ -44,7 +63,10 @@ def run(name):
         p=f'img/{d}/{name}.webp'
         if not os.path.exists(p): continue
         a=np.array(Image.open(p).convert('RGBA'));m=mask(a,xf,ymin,abxy,bot,hues)
-        if cid in RING: m=ring_fill(a,m)
+        if cid in RING and name not in NO_RING: m=ring_fill(a,m)
+        elif name in NO_RING:
+            hsv=cv2.cvtColor(a[...,:3],cv2.COLOR_RGB2HSV).astype(int);lit=(hsv[...,1]>35)&(hsv[...,2]>150)&(hsv[...,0]>75)&(hsv[...,0]<110)&(a[...,3]>200)
+            m=ndimage.binary_dilation(m,iterations=6)&lit|m;m=ndimage.binary_dilation(m,iterations=1)
         al=cv2.GaussianBlur((m*255).astype(np.uint8),(3,3),0);ov=a.copy();ov[...,3]=np.minimum(al,a[...,3])
         os.makedirs(f'img/led/{d}',exist_ok=True);Image.fromarray(ov).save(f'img/led/{d}/{name}.webp',quality=90,method=6);out.append(int(m.sum()))
     return out
