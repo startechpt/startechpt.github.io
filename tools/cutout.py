@@ -31,10 +31,12 @@ def cut_ai(path):
     global _S
     try: _S
     except NameError: _S=new_session('isnet-general-use')
-    o=remove(Image.open(path).convert('RGB'),session=_S);return o.crop(o.getbbox())
+    o=remove(Image.open(path).convert('RGB'),session=_S);a=np.array(o)
+    a[...,3]=np.where(a[...,3]<40,0,a[...,3])  # o rembg deixa um véu quase invisível na imagem toda: sem isto o recorte fica pequeno
+    ys,xs=np.where(a[...,3]>0);return Image.fromarray(a).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))
 if __name__=='__main__':
     cid=sys.argv[1]
     for arg in sys.argv[2:]:
         cor,p=arg.split('=',1);im=cut_ai(p)
-        t=im.copy();t.thumbnail((620,420),Image.LANCZOS);cv=Image.new('RGBA',(640,440),(0,0,0,0));cv.paste(t,((640-t.width)//2,(440-t.height)//2),t);cv.save(f'img/c/{cid}-{cor}.webp',quality=90)
-        t=im.copy();t.thumbnail((600,400),Image.LANCZOS);t.save(f'img/hero/{cid}-{cor}.webp',quality=90);print('ok',cid,cor)
+        t=im.copy();t.thumbnail((630,430),Image.LANCZOS);cv=Image.new('RGBA',(640,440),(0,0,0,0));cv.paste(t,((640-t.width)//2,(440-t.height)//2),t);cv.save(f'img/c/{cid}-{cor}.webp',quality=90)
+        t=im.copy();t.thumbnail((600,420),Image.LANCZOS);t.save(f'img/hero/{cid}-{cor}.webp',quality=90);print('ok',cid,cor)
