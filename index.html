@@ -612,7 +612,7 @@ setInterval(()=>{if(document.hidden)return;const vh=innerHeight;let k=0;
   document.addEventListener('pointerleave',()=>{reset(cur);cur=null});
 })();
 /* consolas com fotos de estúdio completas (com fundo): mostram-se a encher a caixa */
-const PHF=new Set([]);const BIG=new Set(['odin2-portal']);const phf=c=>((c.fotos_full||PHF.has(c.id))?' phf':'')+(BIG.has(c.id)?' big':'');
+const PHF=new Set([]);const BIG=new Set(['odin2-portal','odin3-portal']);const phf=c=>((c.fotos_full||PHF.has(c.id))?' phf':'')+(BIG.has(c.id)?' big':'');
 const fotoSrc=(c,cor)=>cor&&c.fotos_cor&&c.fotos_cor[cor]?'img/c/'+c.fotos_cor[cor]:'';
 const photo=(c,cor,id)=>{cor=cor||(c.fotos_cor?c.cores.find(x=>c.fotos_cor[x]):null);const s=fotoSrc(c,cor)||(c.fotos_cor&&Object.values(c.fotos_cor)[0]?'img/c/'+Object.values(c.fotos_cor)[0]:'');return s?`<img ${id?`id="${id}"`:''} src="${s}" alt="${esc(c.name)}" loading="lazy">`:`<div class="noph">${esc(c.name)}</div>`};
 const cov=c=>{if(!c)return '';const[id,k]=c.split(':');const n=+k;return `<i class="spr" style="background-image:url(cv/${id}.webp);background-position:${(n%10)/9*100}% ${Math.floor(n/10)/15*100}%"></i>`};
