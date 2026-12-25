@@ -3,8 +3,19 @@ Uso: python3 tools/cutout.py <consola-id> <cor-ficheiro>=<imagem.png> [...]"""
 import sys,numpy as np,cv2
 from scipy import ndimage
 from PIL import Image
+def cut_key(a):
+    """Fundo liso (ex.: cinzento #808080 pedido ao Gemini): recorte pela distância à cor do fundo."""
+    b=np.concatenate([a[:8].reshape(-1,3),a[-8:].reshape(-1,3),a[:,:8].reshape(-1,3),a[:,-8:].reshape(-1,3)])
+    bg=np.median(b,0);d=np.sqrt(((a-bg)**2).sum(-1))
+    m=d>22;m=ndimage.binary_fill_holes(m);m=ndimage.binary_opening(m,iterations=2)
+    lab,n=ndimage.label(m);sz=ndimage.sum(m,lab,range(1,n+1));m=lab==(np.argmax(sz)+1)
+    soft=np.clip((d-14)/16,0,1);al=(np.where(ndimage.binary_erosion(m,iterations=2),1,soft*m)*255).astype(np.uint8)
+    al=cv2.GaussianBlur(al,(3,3),0);ys,xs=np.where(al>20)
+    rgba=np.dstack([a.astype(np.uint8),al]);return Image.fromarray(rgba[ys.min():ys.max()+1,xs.min():xs.max()+1],'RGBA')
 def cut(path):
     a=np.array(Image.open(path).convert('RGB')).astype(int)
+    edge=np.concatenate([a[:8].reshape(-1,3),a[:,:8].reshape(-1,3),a[:,-8:].reshape(-1,3)])
+    if np.median(edge.min(-1))<170: return cut_key(a)
     mx=a.max(-1);mn=a.min(-1);g=cv2.cvtColor(a.astype(np.uint8),cv2.COLOR_RGB2GRAY)
     e=cv2.dilate(cv2.Canny(cv2.GaussianBlur(g,(3,3),0),18,45),np.ones((3,3),np.uint8))
     bg=(mn>165)&(mx-mn<16)&(e==0)
