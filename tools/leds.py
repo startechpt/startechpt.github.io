@@ -4,7 +4,7 @@ import sys,os,numpy as np,cv2
 from PIL import Image
 from scipy import ndimage
 # consolas com anéis LED: zona do ecrã a excluir (fração da largura) e fração de altura a partir da qual procurar
-CFG={'odin2-portal':((0.21,0.79),0,0),'odin3':((0.20,0.78),0,0.48),'odin3-portal':((0.19,0.81),0,0.45),'rp6':((0.24,0.78),0,0.36),'thor':((0.33,0.71),0.40,0.555,0.68,(85,165)),'rp-flip2':((0.38,0.62),0.45,0,0.82,(80,175)),'rp-nova':((0.28,0.73),0.40,0,0.80,(85,130))}
+CFG={'odin2-portal':((0.21,0.79),0,0),'odin3':((0.20,0.78),0,0.48),'odin3-portal':((0.14,0.82),0,0.45,0.9,(80,160)),'rp6':((0.24,0.78),0,0.36),'thor':((0.33,0.71),0.40,0.555,0.68,(85,165)),'rp-flip2':((0.38,0.62),0.45,0,0.82,(80,175)),'rp-nova':((0.28,0.73),0.40,0,0.80,(85,130))}
 def mask(a,xf,ymin,abxy=0,bot=0.9,hues=None):
     rgb=a[...,:3];A=a[...,3];hsv=cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV).astype(int);s,v=hsv[...,1],hsv[...,2]
     ys,xs=np.where(A>200);x0,x1=xs.min(),xs.max();y0,y1=ys.min(),ys.max();W=x1-x0;H=y1-y0
