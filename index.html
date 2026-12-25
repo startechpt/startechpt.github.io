@@ -1503,7 +1503,7 @@ function setLang(l){if(!LANGS.includes(l))l='pt';
   [['stCkT',0],['stCkM',1],['stCkNo',2],['stCkYes',3]].forEach(([id,i])=>{const e=document.getElementById(id);if(e)e.textContent=ck[i]});
   const ls=$('#langSel');if(ls)ls.value=l;
   $('#app').innerHTML='';route()}
-fetch('data/catalogo.json').then(r=>r.json()).then(d=>{C=d;if(!C.portes.es)C.portes.es=ES_PORTES;
+fetch('data/catalogo.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{C=d;if(!C.portes.es)C.portes.es=ES_PORTES;
   $('#waTop').href='https://wa.me/'+C.loja.whatsapp;
   $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));$('#langSel').onchange=e=>setLang(e.target.value);
   addEventListener('hashchange',route);setLang(LANG);
