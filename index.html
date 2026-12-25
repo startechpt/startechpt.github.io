@@ -279,7 +279,7 @@ img.rot.rin{opacity:0;transform:translateX(14%) scale(.94);transition:none}
 .sdseg button.out .sdname{text-decoration:line-through;text-decoration-color:#ef4444;text-decoration-thickness:2px;color:var(--mute)}.colors button small{font-size:11px;color:#e0a36a;margin-left:2px}
 .coresg{margin:8px 0 0;font-size:13.5px;color:#f1d48b}
 .editban{display:flex;gap:12px;align-items:center;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,#1d1910,#121014)}.editban>span{font-size:22px}.editban div{flex:1}.editban b{display:block;color:var(--gold2)}.editban small{color:var(--ink);font-size:13.5px}
-.chead .ph img{transition:opacity .18s}
+.chead .ph img{transition:opacity .18s}.ph.big>img:not(.sdov){transform:scale(1.16)}.chead .ph.big>img:not(.sdov){transform:scale(1.12)}
 .cfg .optgrid,#cfg .optgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){#cfg .optgrid{grid-template-columns:1fr}}
 .opt.sel{border-color:var(--gold);background:#1d1910}
@@ -597,7 +597,7 @@ setInterval(()=>{if(document.hidden)return;const vh=innerHeight;let k=0;
     const L=im.dataset.rot.split('|'),n=(+im.dataset.ri+1)%L.length,src='img/c/'+L[n];const pre=new Image();
     setTimeout(()=>{pre.onload=()=>{im.classList.add('rout');setTimeout(()=>{im.src=src;im.dataset.ri=n;im.classList.remove('rout');im.classList.add('rin');requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.remove('rin')))},380)};pre.src=src},k++*220)})},3600);
 /* consolas com fotos de estúdio completas (com fundo): mostram-se a encher a caixa */
-const PHF=new Set(['thor']);const phf=c=>(c.fotos_full||PHF.has(c.id))?' phf':'';
+const PHF=new Set(['thor']);const BIG=new Set(['odin2-portal']);const phf=c=>((c.fotos_full||PHF.has(c.id))?' phf':'')+(BIG.has(c.id)?' big':'');
 const fotoSrc=(c,cor)=>cor&&c.fotos_cor&&c.fotos_cor[cor]?'img/c/'+c.fotos_cor[cor]:'';
 const photo=(c,cor,id)=>{cor=cor||(c.fotos_cor?c.cores.find(x=>c.fotos_cor[x]):null);const s=fotoSrc(c,cor)||(c.fotos_cor&&Object.values(c.fotos_cor)[0]?'img/c/'+Object.values(c.fotos_cor)[0]:'');return s?`<img ${id?`id="${id}"`:''} src="${s}" alt="${esc(c.name)}" loading="lazy">`:`<div class="noph">${esc(c.name)}</div>`};
 const cov=c=>{if(!c)return '';const[id,k]=c.split(':');const n=+k;return `<i class="spr" style="background-image:url(cv/${id}.webp);background-position:${(n%10)/9*100}% ${Math.floor(n/10)/15*100}%"></i>`};
