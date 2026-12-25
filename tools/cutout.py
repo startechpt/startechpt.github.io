@@ -25,9 +25,16 @@ def cut(path):
     al=cv2.GaussianBlur((m*255).astype(np.uint8),(3,3),0)
     rgba=np.dstack([a.astype(np.uint8),al]);ys,xs=np.where(al>20)
     return Image.fromarray(rgba[ys.min():ys.max()+1,xs.min():xs.max()+1],'RGBA')
+def cut_ai(path):
+    """Recorte com IA (rembg isnet-general-use): o melhor para fundos brancos e sombras."""
+    from rembg import remove,new_session
+    global _S
+    try: _S
+    except NameError: _S=new_session('isnet-general-use')
+    o=remove(Image.open(path).convert('RGB'),session=_S);return o.crop(o.getbbox())
 if __name__=='__main__':
     cid=sys.argv[1]
     for arg in sys.argv[2:]:
-        cor,p=arg.split('=',1);im=cut(p)
+        cor,p=arg.split('=',1);im=cut_ai(p)
         t=im.copy();t.thumbnail((620,420),Image.LANCZOS);cv=Image.new('RGBA',(640,440),(0,0,0,0));cv.paste(t,((640-t.width)//2,(440-t.height)//2),t);cv.save(f'img/c/{cid}-{cor}.webp',quality=90)
         t=im.copy();t.thumbnail((600,400),Image.LANCZOS);t.save(f'img/hero/{cid}-{cor}.webp',quality=90);print('ok',cid,cor)
