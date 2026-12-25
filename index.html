@@ -528,6 +528,50 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 .res .rt{border-bottom:0}.res .rt .rv{font-size:22px}
 #pub .res .rr{grid-template-columns:minmax(0,1fr) auto}
 .paylist li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* pesquisa de jogos */
+.gs{position:relative;margin-top:22px;max-width:560px}
+.gs input{width:100%;font:500 16px Inter,sans-serif;color:var(--ink,#f2ede4);background:rgba(255,255,255,.05);border:1px solid rgba(230,197,122,.35);border-radius:14px;padding:14px 16px 14px 46px;outline:none;transition:border-color .2s,box-shadow .2s;background-image:radial-gradient(circle at 22px 50%,transparent 0 6px,transparent 6px)}
+.gs input:focus{border-color:#e6c57a;box-shadow:0 0 0 4px rgba(230,197,122,.15)}
+.gs:before{content:"";position:absolute;left:17px;top:17px;width:12px;height:12px;border:2px solid #e6c57a;border-radius:50%;pointer-events:none}
+.gs:after{content:"";position:absolute;left:30px;top:31px;width:7px;height:2px;background:#e6c57a;transform:rotate(45deg);pointer-events:none}
+.gsr{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;background:#17151a;border:1px solid rgba(230,197,122,.3);border-radius:16px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.6);max-height:min(70vh,560px);overflow:auto}
+.gsi{padding:10px;border-radius:12px}.gsi+.gsi{border-top:1px solid rgba(255,255,255,.06)}
+.gsn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gsn b{font-size:15px}
+.gpl{font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:999px;background:rgba(230,197,122,.14);color:#e6c57a}
+.gsc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gsc a{display:flex;flex-direction:column;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);text-decoration:none;color:inherit;font-weight:600;font-size:13px}
+.gsc a:hover{border-color:#e6c57a}.gsc small{font-weight:400;color:var(--mute,#a39d94);font-size:11px}
+.gmore{align-self:center;color:var(--mute,#a39d94);font-size:12px}
+.gsf{margin:8px 6px 4px;font-size:13px;color:var(--mute,#a39d94)}.gsf a{color:#e6c57a}
+/* transição */
+#cph{view-transition-name:cph}
+::view-transition-group(cph){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+/* esqueleto de carregamento */
+.skel{max-width:1240px;margin:0 auto;padding:40px 16px}.skel i{display:block;border-radius:14px;background:linear-gradient(90deg,#1a181c 25%,#262329 50%,#1a181c 75%);background-size:200% 100%;animation:sk 1.3s linear infinite}
+.skel .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:40px}
+@keyframes sk{to{background-position:-200% 0}}
+/* barra de pedido fixa */
+#sbar{position:fixed;left:50%;bottom:14px;z-index:55;display:flex;align-items:center;gap:12px;width:min(760px,calc(100% - 20px));padding:8px 10px 8px 8px;border-radius:18px;background:rgba(23,21,26,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(230,197,122,.35);box-shadow:0 16px 50px rgba(0,0,0,.55);transform:translate(-50%,160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#sbar.on{transform:translate(-50%,0)}
+#sbar img{width:64px;height:44px;object-fit:contain;flex:none}
+#sbar .sbt{flex:1;min-width:0;display:flex;flex-direction:column}#sbar .sbt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbar .sbt small{color:var(--mute,#a39d94);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbar .sbp{font:700 18px "Chakra Petch",sans-serif;color:#e6c57a;white-space:nowrap}
+#sbar .btn{white-space:nowrap;min-height:40px}
+@media(max-width:520px){#sbar img{width:46px}#sbar .sbp{font-size:16px}}
+/* prova social e vídeos */
+.live{display:inline-flex;align-items:center;gap:10px;margin:6px 0 18px;padding:10px 16px;border-radius:999px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);font-size:14px}
+.live .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:lv 1.8s infinite}
+@keyframes lv{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.rls{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.rl{flex:0 0 220px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px}
+.rlp{position:relative;display:grid;place-items:center;height:150px;border-radius:16px;border:1px solid var(--line,#2a262d);background:radial-gradient(55% 60% at 50% 50%,#3a332c,#151316 75%);overflow:hidden}
+.rlp img{max-width:88%;max-height:130px;transition:transform .4s}.rl:hover .rlp img{transform:scale(1.06)}
+.rlb{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 18px #0008}
+.rlb:after{content:"";position:absolute;left:19px;top:14px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #16120a}
+.rl b{font-size:15px}.rl small{color:var(--mute,#a39d94)}
+.cvid{position:absolute;inset:6%;width:88%;height:88%;object-fit:cover;border-radius:14px;opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}.cvid.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.live .dot,.skel i{animation:none}}
 </style>
 <script>
 /* ===== Estatísticas Star Tech =====
@@ -549,7 +593,7 @@ window.ST_STATS={ga:'G-BDQ1ZGETD1',clarity:'zorr61zdkj',meta:''};/* meta: ID do 
   <select id="langSel" class="langsel" aria-label="Idioma / Language"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option><option value="it">IT</option><option value="fr">FR</option><option value="nl">NL</option></select>
   <a class="btn wa wa-top" id="waTop" target="_blank" rel="noopener">WhatsApp</a>
 </div></header>
-<main id="app"></main>
+<main id="app"><div class="skel" aria-hidden="true"><i style="height:52px;width:60%"></i><i style="height:22px;width:40%;margin-top:16px"></i><div class="sg"><i style="height:300px"></i><i style="height:300px"></i><i style="height:300px"></i><i style="height:300px"></i></div></div></main>
 <footer><div class="wrap">
   <div><b style="color:var(--ink)">Star Tech</b> · Faro, Portugal<br><span id="ftContact"></span></div>
   <div id="ftNote"></div>
@@ -641,6 +685,7 @@ function home(){
       <h1>${T('Consolas retro prontas a jogar.','Retro handhelds, ready to play.')}</h1>
       <p class="lead">${T('Instalamos o sistema, os emuladores e os jogos por ti. Vês aqui a lista completa de jogos de cada consola, com capas, tamanhos e espaço livre, e fazes o pedido em dois minutos.','We install the system, emulators and games for you. Browse the full game list of every console, with box art, sizes and free space, and order in two minutes.')}</p>
       <div class="acts"><a class="btn gold" href="#consolas">${T('Ver consolas e preços','See consoles & prices')}</a><a class="btn" href="#ajuda">✨ ${T('Ajuda-me a escolher','Help me choose')}</a></div>
+      <div class="gs" role="search"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="${T('Que jogo queres jogar? Ex.: Tekken 3','Which game do you want to play? e.g. Tekken 3')}" aria-label="${T('Pesquisar jogos','Search games')}"><div id="gsr" class="gsr" hidden></div></div>
       <div class="figs"><div><b>${L.length+A.length}</b><span>${T('modelos','models')}</span></div><div><b>${T('Desde','From')} ${eur(Math.min(...L.filter(c=>!c.brevemente).map(c=>c.precos['64'])))}</b><span>${T('Consolas Retro','Retro handhelds')}</span></div><div><b>Kioxia · PNY · Samsung</b><span>${T('Cartões MicroSD','MicroSD cards')}</span></div></div>
     </div>
     <div class="stage hs" id="heroStage"><div class="side l"><span class="lab"><b>Linux</b></span><div class="slot" data-hs="linux"></div></div><div class="side r"><span class="lab"><b>Android</b></span><div class="slot" data-hs="android"></div></div><div class="div"></div></div></div>
@@ -657,6 +702,7 @@ function home(){
     <div class="fbq">${FBQ.map(q=>`<figure><blockquote>${T(q[0],q[1])}</blockquote><figcaption>${q[2]}</figcaption></figure>`).join('')}</div>
     <div class="fbm" aria-label="${T('Mensagens de clientes','Customer messages')}"><div class="fbt">${[...FBS,...FBS].map((f,i)=>`<button type="button" class="fbi" data-fbi="${i%FBS.length}" ${i>=FBS.length?'aria-hidden="true" tabindex="-1"':''}><img src="fb/${f}.webp" alt="${T('Mensagem de cliente','Customer message')}" loading="lazy"></button>`).join('')}</div></div>
     <p class="muted small" style="text-align:center;margin-top:10px">${T('Mensagens reais, com nomes e dados pessoais escondidos. Toca para ver em grande · mais no destaque “Feedback” do Instagram.','Real messages with names and personal data hidden. Tap to enlarge · more in the “Feedback” highlight on Instagram.')}</p></section>
+  ${socialHTML()}
   ${faqHTML()}
   </div>`;
 }
@@ -1497,7 +1543,7 @@ function route(){
   if(!$('#tabBody')){app.innerHTML=home();bindHome()}
   const t=document.getElementById(h);if(t&&h!=='inicio')t.scrollIntoView();else scrollTo(0,0);
 }
-function bindHome(){heroStart();$$('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('#tabBody').innerHTML=S.tab==='linux'?linuxGrid():androidGrid()});const ss=$('#sortSel');if(ss)ss.onchange=()=>{S.sort=ss.value;$('#tabBody').innerHTML=S.tab==='linux'?linuxGrid():androidGrid()}}
+function bindHome(){heroStart();liveLoad();$$('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('#tabBody').innerHTML=S.tab==='linux'?linuxGrid():androidGrid()});const ss=$('#sortSel');if(ss)ss.onchange=()=>{S.sort=ss.value;$('#tabBody').innerHTML=S.tab==='linux'?linuxGrid():androidGrid()}}
 function bindConsole(c){
   const cfg=$('#cfg');const st=CS[c.id];
   const pick=()=>{if(c.tipo!=='android')return;const o=getOpt(st.o,c);const box=$('#pickA');if(box&&o.escolha){box.innerHTML=pickerHTML(o,'consola');bindPicker(box,o,()=>{ORDER.consola=c.id;ORDER.o=st.o;ORDER.v=st.v;save()})}};
@@ -1509,7 +1555,7 @@ function bindConsole(c){
     if(b.dataset.cor!=null){st.cor=b.dataset.cor;st.cu=1;$$('[data-cor]',cfg).forEach(x=>x.classList.toggle('on',x===b));const ce=$('#coresg');if(ce)ce.hidden=!corEsg(c,st.cor);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src&&im.getAttribute('src')!==src){im.style.opacity=0;setTimeout(()=>{im.src=src;im.onload=()=>im.style.opacity=1},160)}return}
     if(b.dataset.cap){st.cap=b.dataset.cap;const ov=$('#sdov');if(ov){ov.src=sdSrc(sdC(st.cap));ov.classList.toggle('out',sdOut(st.cap));ov.classList.remove('pop');void ov.offsetWidth;ov.classList.add('pop')}}if(b.dataset.os)st.os=b.dataset.os;if(b.dataset.v){st.v=+b.dataset.v;const cs=coresOf(c,st);if(!cs.includes(st.cor)){st.cor=cor1(c,st);const im=$('#cph');const src=fotoSrc(c,st.cor);if(im&&src)im.src=src}}if(b.dataset.o)st.o=b.dataset.o;
     cfg.innerHTML=c.tipo==='linux'?linuxCfg(c,st):androidCfg(c,st);pick();shelf(c)};
-  pick();
+  pick();stickyBar(c);
 }
 function ftUpd(){if(C)$('#ftContact').innerHTML= `<a href="#seguir">${T('Seguir pedido','Track order')}</a> · <a href="#faq">${T('Perguntas frequentes','Frequently asked questions')}</a> · <a href="#porque" data-src="rodape">${T('Porquê a Star Tech','Why Star Tech')}</a> · <a href="#guia">${T('Guia rápido','Quick guide')}</a> · <a href="https://wa.me/${C.loja.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:${C.loja.email}">${C.loja.email}</a> · <a href="${C.loja.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="privacidade.html">${T('Privacidade e cookies','Privacy & cookies')}</a>`}
 function setLang(l){if(!LANGS.includes(l))l='pt';
@@ -1526,6 +1572,60 @@ function setLang(l){if(!LANGS.includes(l))l='pt';
   [['stCkT',0],['stCkM',1],['stCkNo',2],['stCkYes',3]].forEach(([id,i])=>{const e=document.getElementById(id);if(e)e.textContent=ck[i]});
   const ls=$('#langSel');if(ls)ls.value=l;
   $('#app').innerHTML='';route()}
+/* ===== Melhorias UX (dez 2026): pesquisa de jogos, transição, barra de pedido, prova social, vídeo nos cartões ===== */
+const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+let SIX=null,SIXp=null,L2C=null;
+const gsLoad=()=>SIXp||(SIXp=fetch('data/s.json').then(r=>r.json()).then(d=>{d.g.forEach(g=>g[3]=fold(g[0]));SIX=d;return d}));
+const l2c=()=>{if(L2C)return L2C;L2C={};for(const c of [...C.linux,...C.android]){if(c.brevemente)continue;const add=(lid,cap)=>(L2C[lid]=L2C[lid]||[]).push({c,cap:String(cap)});
+  if(c.lists)for(const os in c.lists)for(const cap in c.lists[os])add(c.lists[os][cap],cap);if(c.listas)for(const k in c.listas)add(c.listas[k],k.split('-').pop())}return L2C};
+function gsRun(q){const box=$('#gsr');if(!box||!SIX)return;const f=fold(q);if(f.length<2){box.hidden=true;return}
+  const tk=f.split(' '),R=[];for(const g of SIX.g){if(tk.every(t=>g[3].includes(t))){R.push(g);if(R.length>500)break}}
+  R.sort((a,b)=>((b[3].startsWith(f)?1:0)-(a[3].startsWith(f)?1:0))||a[3].length-b[3].length);
+  const m=l2c();
+  const rows=R.slice(0,8).map(g=>{const cs=new Map();SIX.lists.forEach((lid,i)=>{if(g[2]&(1<<i))(m[lid]||[]).forEach(({c,cap})=>{const p=cs.get(c.id);if(!p||+cap<+p.cap)cs.set(c.id,{c,cap})})});
+    const L=[...cs.values()].sort((a,b)=>baseP(a.c)-baseP(b.c));
+    return `<div class="gsi"><div class="gsn"><b>${esc(g[0])}</b><span class="gpl">${esc(g[1])}</span></div><div class="gsc">${L.slice(0,6).map(({c,cap})=>`<a href="#c/${c.id}">${esc(c.name)}<small>${esc(cap)}GB · ${T('desde','from')} ${eur(baseP(c))}</small></a>`).join('')}${L.length>6?`<span class="gmore">+${L.length-6}</span>`:''}</div></div>`}).join('');
+  box.innerHTML=(rows||`<p class="muted" style="margin:6px 4px">${T('Não encontrámos esse jogo nas listas das consolas Linux.','We could not find that game in the Linux console lists.')}</p>`)+`<p class="gsf">${T('Nas consolas Android podes pedir os jogos que quiseres.','On Android consoles you can request any games you like.')} <a href="#consolas" data-gsand>${T('Ver Android','See Android')} →</a></p>`;box.hidden=false}
+document.addEventListener('focusin',e=>{if(e.target.id==='gsq')gsLoad()});
+let gsT;document.addEventListener('input',e=>{if(e.target.id!=='gsq')return;clearTimeout(gsT);const v=e.target.value;gsT=setTimeout(()=>gsLoad().then(()=>gsRun(v)),110)});
+document.addEventListener('keydown',e=>{if(e.target.id==='gsq'&&e.key==='Escape'){const b=$('#gsr');if(b)b.hidden=true}});
+document.addEventListener('click',e=>{const b=$('#gsr');if(b&&!e.target.closest('.gs'))b.hidden=true;
+  if(e.target.closest('[data-gsand]'))setTimeout(()=>{const t=document.querySelector('[data-tab="android"]');t&&t.click()},60)});
+
+/* Transição animada: a foto do cartão voa para a página da consola */
+document.addEventListener('click',e=>{const a=e.target.closest('a.cc,a.qr,a.hsl');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const href=a.getAttribute('href');if(!href||!href.startsWith('#c/'))return;const im=a.querySelector('img');if(!im)return;
+  e.preventDefault();im.style.viewTransitionName='cph';
+  document.startViewTransition(()=>{history.pushState(null,'',href);route();if(typeof pv==='function')setTimeout(pv,50)})});
+
+/* Barra de pedido fixa na página da consola */
+let SBMO=null;
+function stickyBar(c){let bar=$('#sbar');if(!bar){bar=document.createElement('div');bar.id='sbar';document.body.appendChild(bar)}
+  const upd=()=>{const cfg=$('#cfg');if(!cfg)return;const bp=cfg.querySelector('.bigprice b'),ob=cfg.querySelector('[data-order]'),im=$('#cph'),st=CS[c.id]||{};
+    const det=[st.cor,c.tipo==='linux'&&st.cap?sdName(st.cap):''].filter(Boolean).join(' · ');
+    bar.innerHTML=`<img src="${im?esc(im.getAttribute('src')):''}" alt=""><div class="sbt"><b>${esc(c.name)}</b><small>${esc(det)}</small></div><div class="sbp">${bp?esc(bp.textContent):''}</div><button class="btn gold sm" type="button">${ob?esc(ob.textContent):T('Pedir','Order')}</button>`;
+    bar.querySelector('button').onclick=()=>{const o=$('#cfg [data-order]');o&&o.click()};sbVis()};
+  if(SBMO)SBMO.disconnect();SBMO=new MutationObserver(()=>requestAnimationFrame(upd));SBMO.observe($('#cfg'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src','class']});
+  const im=$('#cph');if(im)SBMO.observe(im,{attributes:true,attributeFilter:['src']});upd()}
+function sbVis(){const bar=$('#sbar');if(!bar)return;const ob=$('#cfg [data-order]'),bp=$('#cfg .bigprice');
+  if(!ob||!bp||!(location.hash||'').startsWith('#c/')){bar.classList.remove('on');return}
+  const r=ob.getBoundingClientRect(),q=bp.getBoundingClientRect();bar.classList.toggle('on',q.bottom<0&&(r.top>innerHeight||r.bottom<70))}
+addEventListener('scroll',sbVis,{passive:true});addEventListener('hashchange',()=>setTimeout(sbVis,60));
+
+/* Prova social ao vivo + vídeos */
+function socialHTML(){const R=[...C.linux,...C.android].filter(c=>c.reel&&!c.brevemente);
+  return `<section class="band" id="aovivo"><div class="eyebrow">${T('Em ação','In action')}</div><h2>${T('Vê-as a funcionar','See them in action')}</h2>
+  <div class="live" id="live" hidden></div>
+  ${R.length?`<div class="rls">${R.map(c=>`<a class="rl" href="https://www.instagram.com/reel/${esc(c.reel)}/" target="_blank" rel="noopener"><span class="rlp">${photo(c)}<span class="rlb" aria-hidden="true"></span></span><b>${esc(c.name)}</b><small>${T('Ver o vídeo no Instagram','Watch on Instagram')}</small></a>`).join('')}</div>`:''}</section>`}
+const agoTxt=iso=>{const h=Math.max(1,Math.round((Date.now()-new Date(iso))/36e5));return h<24?T(`há ${h} h`,`${h} h ago`):(d=>T(`há ${d} ${d>1?'dias':'dia'}`,`${d} day${d>1?'s':''} ago`))(Math.round(h/24))};
+function liveLoad(){rpc('site_social').then(d=>{const el=$('#live');if(!el||!d||!(d.enviadas_30d>=3))return;
+  el.innerHTML=`<span class="dot" aria-hidden="true"></span><b>${nf(d.enviadas_30d)}</b> ${T('consolas enviadas nos últimos 30 dias','consoles shipped in the last 30 days')}${d.ultimo_envio?` · ${T('último envio','last shipment')} ${agoTxt(d.ultimo_envio)}`:''}`;el.hidden=false}).catch(()=>{})}
+
+/* Vídeo curto dentro do cartão ao passar o rato (quando a consola tem c.video no catálogo) */
+document.addEventListener('pointerover',e=>{const a=e.target.closest&&e.target.closest('a.cc');if(!a||a.dataset.vid)return;const id=(a.getAttribute('href')||'').slice(3);const c=C&&byId(id);if(!c||!c.video||!matchMedia('(hover:hover)').matches)return;
+  a.dataset.vid=1;const ph=a.querySelector('.ph');const v=document.createElement('video');Object.assign(v,{src:c.video,muted:true,loop:true,playsInline:true,preload:'none'});v.className='cvid';ph.appendChild(v);
+  a.addEventListener('pointerenter',()=>{v.play().catch(()=>{});v.classList.add('on')});a.addEventListener('pointerleave',()=>{v.pause();v.classList.remove('on')});v.play().catch(()=>{});v.classList.add('on')});
 fetch('data/catalogo.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{C=d;if(!C.portes.es)C.portes.es=ES_PORTES;
   $('#waTop').href='https://wa.me/'+C.loja.whatsapp;
   $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));$('#langSel').onchange=e=>setLang(e.target.value);
