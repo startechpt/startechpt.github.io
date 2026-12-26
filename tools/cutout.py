@@ -33,6 +33,16 @@ def cut_ai(path):
     except NameError: _S=new_session('isnet-general-use')
     o=remove(Image.open(path).convert('RGB'),session=_S);a=np.array(o)
     a[...,3]=np.where(a[...,3]<40,0,a[...,3])  # o rembg deixa um véu quase invisível na imagem toda: sem isto o recorte fica pequeno
+    # buracos fechados dentro do objeto que NÃO são da cor do fundo (ex.: céu claro num ecrã) voltam a ficar opacos
+    src=np.array(Image.open(path).convert('RGB')).astype(int)
+    brd=np.concatenate([src[:6].reshape(-1,3),src[-6:].reshape(-1,3),src[:,:6].reshape(-1,3),src[:,-6:].reshape(-1,3)]);bg=np.median(brd,0)
+    solid=a[...,3]>0;holes=ndimage.binary_fill_holes(solid)&~solid
+    lab,n=ndimage.label(holes)
+    for i in range(1,n+1):
+        r=lab==i
+        if r.sum()<30: a[...,3][r]=255;a[...,:3][r]=src[r];continue
+        d=np.sqrt(((src[r]-bg)**2).sum(-1))
+        if np.median(d)>30: a[...,3][r]=255;a[...,:3][r]=src[r];print('  buraco preenchido:',int(r.sum()),'px')
     ys,xs=np.where(a[...,3]>0);return Image.fromarray(a).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))
 if __name__=='__main__':
     cid=sys.argv[1]

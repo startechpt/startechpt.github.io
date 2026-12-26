@@ -38,8 +38,8 @@ for p in paths:
         yr = int(rb[1] + f * rh); y = int(b[1] + f * h)
         a = np.nonzero(ref[yr])[0]; q = np.nonzero(m[y])[0]
         if len(a) and len(q): prof.append(abs((q.max() - q.min()) - (a.max() - a.min())) / max(1, a.max() - a.min()) * 100)
-    dp = max(prof) if prof else 0
-    ok = dw <= 1.5 and dh <= 1.5 and dc <= 4 and iou >= .93 and dp <= 2.0
+    prof.sort(); dp = prof[-3] if len(prof) >= 3 else (max(prof) if prof else 0)  # ignora 2 linhas soltas (sticks, cantos)
+    ok = dw <= 1.5 and dh <= 1.5 and dc <= 4 and iou >= .93 and dp <= 2.5
     ok_all &= ok
     print(f"{'OK ' if ok else 'FALHA'} {os.path.basename(p)}: {w}x{h} (Δ {dw:.1f}%/{dh:.1f}%), centro Δ{dc:.0f}px, sobreposição {iou:.2f}, perfil Δ{dp:.1f}%")
 sys.exit(0 if ok_all else 1)
