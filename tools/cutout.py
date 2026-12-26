@@ -43,6 +43,11 @@ def cut_ai(path):
         if r.sum()<30: a[...,3][r]=255;a[...,:3][r]=src[r];continue
         d=np.sqrt(((src[r]-bg)**2).sum(-1))
         if np.median(d)>30: a[...,3][r]=255;a[...,:3][r]=src[r];print('  buraco preenchido:',int(r.sum()),'px')
+    # zonas meio transparentes no interior (botões brancos, plástico transparente) que não são da cor do fundo ficam opacas
+    inner=ndimage.binary_erosion(ndimage.binary_fill_holes(a[...,3]>40),iterations=3)
+    dd=np.sqrt(((src-bg)**2).sum(-1))
+    fix=inner&(a[...,3]<250)&(dd>30)
+    if fix.sum(): a[...,3][fix]=255;a[...,:3][fix]=src[fix];print('  interior opaco:',int(fix.sum()),'px')
     ys,xs=np.where(a[...,3]>0);return Image.fromarray(a).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))
 if __name__=='__main__':
     cid=sys.argv[1]
