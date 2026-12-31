@@ -618,7 +618,7 @@ label.opt input[type=radio]{position:absolute;width:1px;height:1px;opacity:0;mar
 /* ===== Estatísticas Star Tech =====
    Google Analytics 4 e Microsoft Clarity: cola aqui os códigos quando criares as contas.
    ga: "G-XXXXXXXXXX"   clarity: "abcdefghij"   (deixa '' para desligar) */
-window.ST_STATS={ga:'G-BDQ1ZGETD1',clarity:'zorr61zdkj',meta:''};/* meta: ID do Meta Pixel (Instagram/Facebook Ads) — vazio = desligado */
+window.ST_STATS={ga:'G-BDQ1ZGETD1',clarity:'zorr61zdkj',meta:'2442543069103382'};/* meta: ID do Meta Pixel (Instagram/Facebook Ads) — vazio = desligado */
 </script>
 </head>
 <body>
@@ -1174,7 +1174,7 @@ function avOpen(id){const c=byId(id);if(!c)return;const st=CS[id]||{};const cor=
     const b=f.querySelector('.ok');b.disabled=true;m.style.color='#ddd';m.textContent=T('A guardar…','Saving…');
     try{const hp=o.querySelector('#av_hp').value;await rpc('alert_signup',{p:{site_id:c.id,color:cor,name:o.querySelector('#av_n').value.trim(),phone:tel,lang:LANG,hp:/https?:|www\./i.test(hp)?hp:'',elapsed:Date.now()-t0}});
       f.innerHTML=`<h3>✓ ${T('Combinado!','Done!')}</h3><p>${T('Avisamos-te por WhatsApp assim que chegar.','We will let you know on WhatsApp as soon as it arrives.')}</p><div class="row"><button type="button" class="ok no">${T('Fechar','Close')}</button></div>`;
-      try{gtag('event','avisa_me',{item_id:c.id,cor})}catch(err){}}
+      try{window.stEv&&stEv('avisa_me',{item_id:c.id,cor})}catch(err){}}
     catch(err){b.disabled=false;m.style.color='#fca5a5';m.textContent=(err&&err.message)||T('Não foi possível guardar. Fala connosco por WhatsApp.','Could not save. Message us on WhatsApp.')}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;e.preventDefault();avOpen(b.dataset.av)});
 let STK=null;
@@ -1745,7 +1745,7 @@ function applyPrices(P){if(!P)return false;let n=0;const num=v=>{const x=Number(
 <script>
 {
 const S=window.ST_STATS||{};const Q=[];
-const FBM={purchase:'Purchase',begin_checkout:'InitiateCheckout',view_item:'ViewContent',add_to_cart:'AddToCart',pedido_whatsapp:'Contact',whatsapp_click:'Contact'};
+const FBM={purchase:'Purchase',begin_checkout:'InitiateCheckout',view_item:'ViewContent',add_to_cart:'AddToCart',pedido_whatsapp:'Contact',whatsapp_click:'Contact',avisa_me:'Lead'};
 window.stEv=(n,p)=>{try{if(window.gtag)gtag('event',n,p||{});else Q.push([n,p]);if(window.clarity)clarity('event',n);
   if(window.fbq&&FBM[n]){const x=p||{};fbq('track',FBM[n],x.value!=null?{value:x.value,currency:x.currency||'EUR'}:{})}}catch(e){}};
 const load=()=>{
