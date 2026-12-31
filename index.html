@@ -1640,12 +1640,12 @@ function setLang(l){if(!LANGS.includes(l))l='pt';
   LANG=l;ftUpd();try{localStorage.setItem('st_lang',l)}catch(e){}document.documentElement.lang=l==='pt'?'pt-PT':l;$$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
   const nav={nav1:['Consolas','Consoles'],nav2:['Como funciona','How it works'],nav3:['Pedido','Order'],nav4:['Escolher','Help me choose']};const nav4={es:'Elegir',it:'Scegli',fr:'Choisir',nl:'Kiezen'};$$('[data-t]').forEach(a=>a.textContent=a.dataset.t==='nav4'&&nav4[l]?nav4[l]:T(...nav[a.dataset.t]));
   $('#ftNote').textContent=T('Listas atualizadas a ','Lists updated on ')+new Date(C.atualizado).toLocaleDateString(LOC[l],{day:'numeric',month:'long',year:'numeric'})+T('. Tamanhos e espaço livre são aproximados.','. Sizes and free space are approximate.');
-  const ck={pt:['Usamos cookies de estatística (Google Analytics e Microsoft Clarity) para perceber como o site é usado e melhorá-lo. Aceitas?','Saber mais','Recusar','Aceitar'],
-    en:['We use analytics cookies (Google Analytics and Microsoft Clarity) to understand how the site is used and improve it. Do you accept?','Learn more','Decline','Accept'],
-    es:['Usamos cookies de estadística (Google Analytics y Microsoft Clarity) para entender cómo se usa la web y mejorarla. ¿Aceptas?','Saber más','Rechazar','Aceptar'],
-    it:['Usiamo cookie statistici (Google Analytics e Microsoft Clarity) per capire come viene usato il sito e migliorarlo. Accetti?','Scopri di più','Rifiuta','Accetta'],
-    fr:['Nous utilisons des cookies de statistiques (Google Analytics et Microsoft Clarity) pour comprendre l’utilisation du site et l’améliorer. Acceptez-vous ?','En savoir plus','Refuser','Accepter'],
-    nl:['We gebruiken analytische cookies (Google Analytics en Microsoft Clarity) om te begrijpen hoe de site wordt gebruikt en hem te verbeteren. Ga je akkoord?','Meer informatie','Weigeren','Accepteren']}[l];
+  const ck={pt:['Usamos cookies de estatística e de publicidade (Google Analytics, Microsoft Clarity e Meta Pixel) para perceber como o site é usado, melhorá-lo e medir os nossos anúncios no Instagram e Facebook. Aceitas?','Saber mais','Recusar','Aceitar'],
+    en:['We use analytics and advertising cookies (Google Analytics, Microsoft Clarity and Meta Pixel) to understand how the site is used, improve it and measure our Instagram and Facebook ads. Do you accept?','Learn more','Decline','Accept'],
+    es:['Usamos cookies de estadística y de publicidad (Google Analytics, Microsoft Clarity y Meta Pixel) para entender cómo se usa la web, mejorarla y medir nuestros anuncios en Instagram y Facebook. ¿Aceptas?','Saber más','Rechazar','Aceptar'],
+    it:['Usiamo cookie statistici e pubblicitari (Google Analytics, Microsoft Clarity e Meta Pixel) per capire come viene usato il sito, migliorarlo e misurare i nostri annunci su Instagram e Facebook. Accetti?','Scopri di più','Rifiuta','Accetta'],
+    fr:['Nous utilisons des cookies de statistiques et de publicité (Google Analytics, Microsoft Clarity et Meta Pixel) pour comprendre l’utilisation du site, l’améliorer et mesurer nos annonces sur Instagram et Facebook. Acceptez-vous ?','En savoir plus','Refuser','Accepter'],
+    nl:['We gebruiken analytische en advertentiecookies (Google Analytics, Microsoft Clarity en Meta Pixel) om te begrijpen hoe de site wordt gebruikt, hem te verbeteren en onze advertenties op Instagram en Facebook te meten. Ga je akkoord?','Meer informatie','Weigeren','Accepteren']}[l];
   [['stCkT',0],['stCkM',1],['stCkNo',2],['stCkYes',3]].forEach(([id,i])=>{const e=document.getElementById(id);if(e)e.textContent=ck[i]});
   const ls=$('#langSel');if(ls)ls.value=l;
   $('#app').innerHTML='';route()}
@@ -1740,7 +1740,7 @@ function applyPrices(P){if(!P)return false;let n=0;const num=v=>{const x=Number(
   return n>0}
 </script>
 <div id="stCk" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:560px;margin:0 auto;background:#17151a;border:1px solid #8a6a2a;border-radius:16px;padding:14px 16px;color:#f4efe6;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)">
-<p style="margin:0 0 10px"><span id="stCkT">Usamos cookies de estatística (Google Analytics e Microsoft Clarity) para perceber como o site é usado e melhorá-lo. Aceitas?</span> <a href="privacidade.html" style="color:#f1d48b" id="stCkM">Saber mais</a></p>
+<p style="margin:0 0 10px"><span id="stCkT">Usamos cookies de estatística e de publicidade (Google Analytics, Microsoft Clarity e Meta Pixel) para perceber como o site é usado, melhorá-lo e medir os nossos anúncios no Instagram e Facebook. Aceitas?</span> <a href="privacidade.html" style="color:#f1d48b" id="stCkM">Saber mais</a></p>
 <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="stCkNo" class="btn sm">Recusar</button><button type="button" id="stCkYes" class="btn gold sm">Aceitar</button></div></div>
 <script>
 {
@@ -1765,9 +1765,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-order],#sW
   else stEv('whatsapp_click')},true);
 const ck=(()=>{try{return localStorage.getItem('st_ck')}catch(e){return null}})();
 const inClaude=/claude\.ai|claudeusercontent/.test(location.hostname);
-if((S.ga||S.clarity)&&!inClaude){if(ck==='1')load();else if(ck!=='0'){const b=document.getElementById('stCk');b.hidden=false;
-  const set=v=>{try{localStorage.setItem('st_ck',v)}catch(e){}b.hidden=true;if(v==='1')load()};
-  document.getElementById('stCkYes').onclick=()=>set('1');document.getElementById('stCkNo').onclick=()=>set('0')}}
+/* st_ck: '0' recusou · '1' aceitou só estatísticas (antes do Meta Pixel) · '2' aceitou estatísticas e publicidade.
+   Com o Pixel ligado, quem tinha '1' volta a ver o aviso (o consentimento antigo não cobria publicidade). */
+const ckOk=ck==='2'||(ck==='1'&&!S.meta);
+if((S.ga||S.clarity||S.meta)&&!inClaude){if(ckOk)load();else if(ck!=='0'){const b=document.getElementById('stCk');b.hidden=false;
+  const set=v=>{try{localStorage.setItem('st_ck',v)}catch(e){}b.hidden=true;if(v==='2')load()};
+  document.getElementById('stCkYes').onclick=()=>set('2');document.getElementById('stCkNo').onclick=()=>set('0')}}
 }
 </script>
 <script>/* carrinho: ver, alterar e tirar artigos do pedido em qualquer página */

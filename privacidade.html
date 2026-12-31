@@ -56,7 +56,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <tr><td>Consolas, opções, acessórios, jogos pedidos, envio, pagamento e observações</td><td>Preparar a encomenda e calcular portes e total</td><td>Execução do contrato</td></tr>
 <tr><td>Referência do pedido e últimos 4 dígitos do telemóvel</td><td>Permitir-te seguir o estado do pedido no site</td><td>Execução do contrato</td></tr>
 <tr><td>Telemóvel e nome (opcional) no "Avisa-me quando chegar"</td><td>Mandar-te uma mensagem por WhatsApp quando a consola ou a cor que escolheste voltar a ter stock. Apagamos o contacto depois de te avisarmos ou se nos pedires</td><td>O teu consentimento (ao carregares em "Avisa-me")</td></tr>
-<tr><td>Dados de navegação (páginas vistas, cliques, tipo de aparelho, país aproximado)</td><td>Perceber como o site é usado e melhorá-lo</td><td>O teu consentimento (cookies de estatística)</td></tr>
+<tr><td>Dados de navegação (páginas vistas, cliques, tipo de aparelho, país aproximado)</td><td>Perceber como o site é usado e melhorá-lo, e medir os anúncios no Instagram e Facebook</td><td>O teu consentimento (cookies de estatística e publicidade)</td></tr>
 </tbody></table>
 <p>Não pedimos dados de cartões, palavras-passe nem documentos de identificação. Os pagamentos por MB WAY ou transferência são feitos na tua app do banco.</p>
 
@@ -66,6 +66,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <li><b>CTT</b>: nome, morada e telemóvel, para entregar a encomenda (e cobrar o valor, no envio à cobrança).</li>
 <li><b>WhatsApp / e-mail</b>: só se escolheres enviar o pedido ou falar connosco por esses meios.</li>
 <li><b>Google Analytics</b> (Google) e <b>Microsoft Clarity</b> (Microsoft): só se aceitares os cookies de estatística. Recebem dados de navegação, não o teu nome, morada ou telemóvel. O Clarity grava a forma como a página é usada (movimentos, cliques e deslocamento) para percebermos onde há dificuldades. Os campos com dados pessoais do formulário de pedido são escondidos nessas gravações.</li>
+<li><b>Meta Pixel</b> (Meta Platforms Ireland): só se aceitares os cookies. Diz à Meta que visitaste o site e que páginas viste ou se fizeste um pedido (sem o teu nome, morada ou telemóvel), para medirmos os anúncios no Instagram e Facebook e os mostrarmos a quem já visitou o site.</li>
 <li><b>GitHub Pages</b> (GitHub): serviço onde o site está alojado; regista dados técnicos de acesso, como o endereço IP, por razões de segurança.</li>
 </ul>
 <p>Alguns destes serviços podem tratar dados fora da União Europeia, com as garantias previstas no RGPD (por exemplo, cláusulas contratuais-tipo da Comissão Europeia).</p>
@@ -75,7 +76,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <li>Pedidos e dados de contacto: enquanto forem precisos para a encomenda, garantia e apoio ao cliente.</li>
 <li>Faturas e documentos de venda: pelo prazo exigido pela lei fiscal portuguesa.</li>
 <li>Pedidos cancelados ou de teste: são apagados quando deixam de ser necessários.</li>
-<li>Estatísticas: segundo as definições de retenção do Google Analytics e do Microsoft Clarity.</li>
+<li>Estatísticas e publicidade: segundo as definições de retenção do Google Analytics, do Microsoft Clarity e da Meta.</li>
 </ul>
 
 <h2>Cookies e dados guardados no teu navegador</h2>
@@ -85,6 +86,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <tr><td>st_pedido, st_lang, st_cmp, st_last_ref, st_ck</td><td>Lembrar o pedido que estás a preencher, o idioma, as consolas a comparar, a última referência e a tua escolha sobre cookies. Ficam só no teu navegador e não são enviados a ninguém.</td><td>Sempre (necessários)</td></tr>
 <tr><td>_ga, _ga_*</td><td>Google Analytics: contar visitas e perceber de onde vêm</td><td>Só se aceitares</td></tr>
 <tr><td>_clck, _clsk e semelhantes</td><td>Microsoft Clarity: mapas de cliques e gravações anónimas de utilização</td><td>Só se aceitares</td></tr>
+<tr><td>_fbp, _fbc</td><td>Meta Pixel: medir os anúncios no Instagram e Facebook</td><td>Só se aceitares</td></tr>
 </tbody></table>
 <p><button type="button" class="btn" id="ckReset">Alterar a minha escolha sobre cookies</button> <span class="muted" id="ckMsg"></span></p>
 
@@ -99,7 +101,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 {
 const b=document.getElementById('ckReset'),m=document.getElementById('ckMsg');
 const cur=(()=>{try{return localStorage.getItem('st_ck')}catch(e){return null}})();
-m.textContent=cur==='1'?'Escolha atual: aceitaste os cookies de estatística.':cur==='0'?'Escolha atual: recusaste os cookies de estatística.':'Ainda não fizeste nenhuma escolha.';
+m.textContent=cur==='2'?'Escolha atual: aceitaste os cookies de estatística e publicidade.':cur==='1'?'Escolha atual: aceitaste os cookies de estatística.':cur==='0'?'Escolha atual: recusaste os cookies de estatística.':'Ainda não fizeste nenhuma escolha.';
 b.onclick=()=>{try{localStorage.removeItem('st_ck')}catch(e){}location.href='./'};
 }
 </script>
