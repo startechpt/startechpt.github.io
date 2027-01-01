@@ -754,7 +754,7 @@ function home(){
   ${porqueHTML()}
   ${howHTML()}
   <section class="band fbk" id="feedback"><div class="eyebrow">${T('Clientes','Customers')}</div><h2>${T('Quem já comprou','From our customers')}</h2>
-    <p class="fbstar"><b>★ 5,0</b> · ${T('79 avaliações no Wallapop (99% com 5 estrelas) · 5,0 no Vinted','79 reviews on Wallapop (99% five stars) · 5.0 on Vinted')}</p>
+    <p class="fbstar"><b>★ 5,0</b> · ${T('79 avaliações no Wallapop (99% com 5 estrelas) · 5,0 no Vinted · 5,0 no OLX','79 reviews on Wallapop (99% five stars) · 5.0 on Vinted · 5.0 on OLX')}</p>
     <div class="fbq">${FBQ.map(q=>`<figure><blockquote>${T(q[0],q[1])}</blockquote><figcaption>${q[2]}</figcaption></figure>`).join('')}</div>
     <div class="fbm" aria-label="${T('Mensagens de clientes','Customer messages')}"><div class="fbt">${[...FBS,...FBS].map((f,i)=>`<button type="button" class="fbi" data-fbi="${i%FBS.length}" ${i>=FBS.length?'aria-hidden="true" tabindex="-1"':''}><img src="fb/${f}.webp" alt="${T('Mensagem de cliente','Customer message')}" loading="lazy"></button>`).join('')}</div></div>
     <p class="muted small" style="text-align:center;margin-top:10px">${T('Mensagens e avaliações reais, com nomes e dados pessoais escondidos (as do Wallapop e Vinted estão traduzidas). Toca para ver em grande · mais no destaque “Feedback” do Instagram.','Real messages and reviews with names and personal data hidden (Wallapop and Vinted reviews are translated). Tap to enlarge · more in the “Feedback” highlight on Instagram.')}</p></section>
@@ -856,7 +856,9 @@ function accPage(){
   ${groups.filter(g=>g[1].length).map(([t,L])=>`<h3 style="margin-top:26px">${t}</h3><div class="accg">${L.map(r=>{const cor=acCor(r.a,{},r.k);const im=r.a.cores&&r.a.cores.length?acImg(r.a,cor):r.a.img;return `<div class="acard" data-ak="${r.k}">${im?`<img src="${im}" alt="" data-aimg loading="lazy">`:`<i class="acx">🎒</i>`}<b>${esc(T(r.a.pt,r.a.en))}</b>${r.c?`<span class="muted small">${esc(r.c.name)}</span>`:''}<span class="pp">${eur(r.a.p)} ${(()=>{const k=r.a.cores&&r.a.cores.length?(coresOk(r.a).find(k=>k.pt===cor)||{}):r.a;return pouco(k.stock,k.aviso)})()}</span>${r.a.cores&&r.a.cores.length?`<select data-acol>${coresOk(r.a,r.k).map(k=>`<option value="${esc(k.pt)}">${esc(T(k.pt,k.en))}</option>`).join('')}</select>`:''}<button type="button" class="btn gold sm" data-aadd>${T('Adicionar ao pedido','Add to order')}</button></div>`}).join('')}</div>`).join('')}
   <p class="note" id="accmsg"></p></section></div>`}
 const FBS=['fb31', 'fb30', 'fb32', 'fb09', 'fb17', 'fb20', 'fb21', 'fb22', 'fb23', 'fb24', 'fb25', 'fb26', 'fb27', 'fb28', 'fb29'];
-const FBQ=[['“Recebi a consola e veio tudo impecável. Muito obrigado pela rapidez e pela qualidade do serviço.”','“The console arrived in perfect condition. Thank you for the speed and quality of service.”','Instagram'],
+const FBQ=[['“Muito rápido a responder e a fazer o envio. Tudo muito bem acondicionado. Nada a apontar. 5*”','“Very quick to reply and to ship. Everything very well packed. Nothing to fault. 5*”','OLX 🇵🇹 · Entregas OLX'],
+ ['“Tudo perfeito. Envio rápido e muito bem protegido. Super recomendado.”','“Everything perfect. Fast shipping and very well protected. Highly recommended.”','OLX 🇵🇹 · Entregas OLX'],
+ ['“Recebi a consola e veio tudo impecável. Muito obrigado pela rapidez e pela qualidade do serviço.”','“The console arrived in perfect condition. Thank you for the speed and quality of service.”','Instagram'],
  ['“Recebi agora a encomenda. Está tudo perfeito, excelente serviço!”','“Just got the order. Everything is perfect, excellent service!”','Instagram'],
  ['“Está impecável. Muito obrigado pela sua seriedade e disponibilidade.”','“It is flawless. Thank you for your honesty and availability.”','WhatsApp'],
  ['“Muito bem embalado e envio rápido, 100% recomendável.”','“Very well packed and fast shipping, 100% recommended.”','Wallapop 🇪🇸 · Ayn Thor Max'],
