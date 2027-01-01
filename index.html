@@ -1202,8 +1202,8 @@ const corOk=(c,x,v)=>{const k=stkC(c);if(!k)return true;if(!k.s)return false;con
   return A.some(a=>!site.has(cnorm(a))&&ckey(a)===ckey(x))};
 const corEsg=(c,x,v)=>!!stkC(c)&&(semStock(c)||!corOk(c,x,v));
 /* Sem pré-reservas (pedido do Dário, 01/01/2027): o que estiver esgotado (consola, cor na versão escolhida ou cartão) não se pede; só "Avisa-me". */
-const esgSel=(c,st)=>!c.brevemente&&(corEsg(c,st.cor,c.tipo==='android'?+(st.v||0):undefined)||(c.tipo==='linux'&&typeof sdOut==='function'&&sdOut(st.cap)));
-const ordBtn=(c,st,txt)=>esgSel(c,st)?`<a class="btn off" role="button" aria-disabled="true" data-order="${c.id}" data-esg="1">${c.tipo==='linux'&&sdOut(st.cap)&&!corEsg(c,st.cor)?T('Cartão esgotado','Card sold out'):T('Esgotada','Sold out')}</a><button type="button" class="avbtn" data-av="${c.id}">🔔 ${T('Avisa-me quando chegar','Notify me when it arrives')}</button>`:`<a class="btn gold" href="#pedido" data-order="${c.id}">${txt}</a>`;
+const esgSel=(c,st)=>!!c.brevemente||(corEsg(c,st.cor,c.tipo==='android'?+(st.v||0):undefined)||(c.tipo==='linux'&&typeof sdOut==='function'&&sdOut(st.cap)));
+const ordBtn=(c,st,txt)=>esgSel(c,st)?`<a class="btn off" role="button" aria-disabled="true" data-order="${c.id}" data-esg="1">${c.brevemente||(semStock(c)&&stkC(c).eta)?T('Brevemente','Coming soon')+(stkC(c)&&stkC(c).eta?' · '+esc(stkC(c).eta):''):c.tipo==='linux'&&sdOut(st.cap)&&!corEsg(c,st.cor)?T('Cartão esgotado','Card sold out'):T('Esgotada','Sold out')}</a><button type="button" class="avbtn" data-av="${c.id}">🔔 ${T('Avisa-me quando chegar','Notify me when it arrives')}</button>`:`<a class="btn gold" href="#pedido" data-order="${c.id}">${txt}</a>`;
 const coresAll=(c,st)=>c.tipo==='android'&&st&&c.variantes[st.v||0]&&c.variantes[st.v||0].cores?c.variantes[st.v||0].cores:c.cores;
 const coresOf=(c,st)=>coresAll(c,st)||[];
 const cor1=(c,st)=>{const L=coresOf(c,st);return L.find(x=>corOk(c,x,st&&st.v))||L[0]};
