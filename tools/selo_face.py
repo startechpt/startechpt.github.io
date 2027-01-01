@@ -1,4 +1,5 @@
 # Uso: python3 tools/selo_face.py entrada saida cx cy r_antigo r_novo angulo_aresta sx y_topo y_base inclinacao
+# r_antigo=0: não apaga nada, só cola por cima (selo novo maior que o antigo)
 # Ex. (Flip 3, img/c): 223.5 385.5 31 23.5 12.2 0.88 356 413 0.222
 # Apaga o selo antigo (preenche a face da base com um gradiente plano) e cola um selo alinhado com a face.
 # args: src dst cx cy r_old r_new ang sx  topy boty slope  (linhas da face: y = topy + slope*(x-cx), idem boty)
@@ -13,11 +14,11 @@ hole=band&(d<=ro)
 ring=band&(d>ro+2)&(d<ro*2.2)
 A=np.column_stack([X[ring],Y[ring],np.ones(ring.sum())])
 rgb=im[...,:3].copy()
-for ch in range(3):
+for ch in (range(3) if ro>0 else []):
     coef,*_=np.linalg.lstsq(A,im[...,ch][ring],rcond=None)
     rgb[...,ch][hole]=np.column_stack([X[hole],Y[hole],np.ones(hole.sum())])@coef
 # leve grão para não ficar liso demais
-rgb[hole]+=np.random.normal(0,1.2,(hole.sum(),3))
+if ro>0: rgb[hole]+=np.random.normal(0,1.2,(hole.sum(),3))
 fe=np.clip((ro-d)/3,0,1)[...,None]*band[...,None]
 rgb=im[...,:3]*(1-fe)+rgb*fe
 L=Image.open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','logo.png')).convert('RGBA'); S=360
