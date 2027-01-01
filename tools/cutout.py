@@ -48,6 +48,8 @@ def cut_ai(path):
     dd=np.sqrt(((src-bg)**2).sum(-1))
     fix=inner&(a[...,3]<250)&(dd>30)
     if fix.sum(): a[...,3][fix]=255;a[...,:3][fix]=src[fix];print('  interior opaco:',int(fix.sum()),'px')
+    # o rembg às vezes clareia zonas do interior (manchas claras na base branca da RG557): nas zonas opacas usar sempre a cor original
+    op=a[...,3]>=200;a[...,:3][op]=src[op]
     ys,xs=np.where(a[...,3]>0);return Image.fromarray(a).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))
 if __name__=='__main__':
     cid=sys.argv[1]
