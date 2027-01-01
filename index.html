@@ -831,7 +831,7 @@ function howHTML(){return `<section class="band" id="como" style="padding-top:30
       </ol></div>
   </div></section>`}
 function jogosTxt(c){if(c.brevemente)return T('Lista de jogos em preparação','Game list in preparation');const ns=c.os.flatMap(o=>['64','128'].map(k=>C.lists[c.lists[o][k]]?.n||0));return T('Até ','Up to ')+nf(Math.max(...ns))+T(' jogos',' games')}
-const readyP=c=>c.tipo==='linux'?c.precos['64']:minA(c)+70;
+const readyP=c=>c.tipo==='linux'?c.precos['64']:c.original?minA(c):minA(c)+70;
 const baseP=c=>c.tipo==='linux'?c.precos['64']:minA(c);
 function sorted(L){const k=S.sort||'pa';const a=[...L];if(k==='pa')a.sort((x,y)=>baseP(x)-baseP(y)||x.pol-y.pol);if(k==='pd')a.sort((x,y)=>baseP(y)-baseP(x));if(k==='ec')a.sort((x,y)=>y.pol-x.pol||baseP(x)-baseP(y));if(k==='em')a.sort((x,y)=>x.pol-y.pol||baseP(x)-baseP(y));return a}
 const polT=c=>String(c.pol).replace('.',',')+'"';
@@ -1010,7 +1010,7 @@ function comparePage(){const L=CMP.map(byId).filter(Boolean);
   const bP=best(readyP,false),bE=best(c=>c.pol),bN=best(c=>c.pot||c.nivel);
   const rows=[
    [T('Preço pronta a jogar','Ready-to-play price'),c=>`<b class="${bP(c)?'win':''}">${T('desde','from')} ${eur(readyP(c))}</b><small class="muted">${c.tipo==='linux'?T('64GB com jogos','64GB with games'):T(`consola + opção A (128GB, ${nf(baseN('A'))} jogos)`,`console + option A (128GB, ${nf(baseN('A'))} games)`)}</small>`],
-   [T('Sistema','System'),c=>c.tipo==='linux'?'Linux · '+c.os.map(osName).join(' / '):'Android'],
+   [T('Sistema','System'),c=>c.tipo==='linux'?'Linux · '+c.os.map(osName).join(' / '):c.original?T('Original de fábrica','Factory original'):'Android'],
    [T('Formato','Form factor'),c=>T(...FMT[c.formato])],
    [T('Ecrã','Screen'),c=>`<span class="${bE(c)?'win':''}">${esc(spec(c,'Ecrã'))}</span>`],
    [T('Resolução','Resolution'),c=>esc(spec(c,'Resolução'))],
@@ -1019,8 +1019,8 @@ function comparePage(){const L=CMP.map(byId).filter(Boolean);
    ['RAM',c=>esc(spec(c,'RAM'))],
    [T('Bateria','Battery'),c=>esc(spec(c,'Bateria'))],
    [T('Peso','Weight'),c=>esc(spec(c,'Peso'))],
-   [T('Jogos','Games'),c=>c.tipo==='linux'?esc(jogosTxt(c)):T(`${nf(baseN('A'))} a ${nf(baseN('B'))} jogos (opções A–D) ou à tua escolha`,`${nf(baseN('A'))} to ${nf(baseN('B'))} games (options A–D) or your own picks`)],
-   [T('Incluído','Included'),c=>c.tipo==='linux'?T('Bolsa + película','Pouch + screen protector'):(c.sem_pelicula?'—':T('Película','Screen protector'))],
+   [T('Jogos','Games'),c=>c.tipo==='linux'?esc(jogosTxt(c)):c.original?T('Jogos originais de fábrica','Factory built-in games'):T(`${nf(baseN('A'))} a ${nf(baseN('B'))} jogos (opções A–D) ou à tua escolha`,`${nf(baseN('A'))} to ${nf(baseN('B'))} games (options A–D) or your own picks`)],
+   [T('Incluído','Included'),c=>c.tipo==='linux'?T('Bolsa + película','Pouch + screen protector'):(c.original||c.sem_pelicula?'—':T('Película','Screen protector'))],
   ];
   return `<div class="wrap"><a class="back" href="#consolas">← ${T('Todas as consolas','All consoles')}</a><section class="band"><div class="eyebrow">${T('Comparador','Comparison')}</div><h2>${T('Lado a lado','Side by side')}</h2>
   <div class="cmpt" style="--n:${L.length}"><div class="cr ch"><div></div>${L.map(c=>`<div class="cc2"><button type="button" class="x" data-cmprm="${c.id}" aria-label="${T('Tirar','Remove')}">✕</button><a href="#c/${c.id}">${photo(c)}<b>${esc(c.name)}</b></a></div>`).join('')}</div>
@@ -1114,8 +1114,8 @@ function pBlock(pre,R){const J=n=>n?`${pre?pre+' ':''}${nf(n)} ${T('jogos','game
 function androidGrid(){return `<p class="muted" style="margin-top:14px">${T('Preço da consola sozinha. Podes juntar uma opção de configuração e jogos (tabela em baixo).','Console-only price. You can add a setup and games option (table below).')}</p><div class="grid">${sorted(C.android).map(c=>`
   <a class="cc${!c.brevemente&&semStock(c)?' esg':''}" href="#c/${c.id}">${c.brevemente?`<span class="pill soon">${T('Brevemente','Coming soon')}</span>`:(semStock(c)?`<span class="pill tag-esg">${stkC(c).eta?T('Brevemente','Coming soon'):T('Esgotado','Sold out')}</span>`:badge(c,C.android))}${cmpBtn(c)}<div class="ph${phf(c)}">${rotPhoto(c)}</div>
     <div class="brandl">${esc(brandT(c))} · ${polT(c)}</div><h3>${esc(c.name)}</h3>
-    <div class="chips"><span class="pill and">Android</span>${c.variantes.length>1?c.variantes.map(v=>`<span class="pill">${esc(v.n)}</span>`).join(''):''}</div>
-    ${pBlock('',[{k:T('Só consola','Console only'),n:0,p:minA(c)},...['A','B'].map(id=>{const o=getOpt(id,c);return {k:o.cap+'GB',n:o.base,p:minA(c)+o.p}})])}<div class="pmore">+ ${C.opcoes.length-2} ${T('opções: só configuração, misto ou jogos à tua escolha (até 1TB)','options: setup only, mixed or games of your choice (up to 1TB)')} ›</div></a>`).join('')}</div>
+    <div class="chips">${c.original?`<span class="pill">${T('Original de fábrica','Factory original')}</span>`:'<span class="pill and">Android</span>'}${c.variantes.length>1?c.variantes.map(v=>`<span class="pill">${esc(v.n)}</span>`).join(''):''}</div>
+    ${c.original?pBlock('',[{k:T('Tal como vem','As it comes'),n:0,p:minA(c)}]):pBlock('',[{k:T('Só consola','Console only'),n:0,p:minA(c)},...['A','B'].map(id=>{const o=getOpt(id,c);return {k:o.cap+'GB',n:o.base,p:minA(c)+o.p}})])+`<div class="pmore">+ ${C.opcoes.length-2} ${T('opções: só configuração, misto ou jogos à tua escolha (até 1TB)','options: setup only, mixed or games of your choice (up to 1TB)')} ›</div>`}</a>`).join('')}</div>
   <h3 style="margin-top:40px">${T('Opções de configuração Android','Android setup options')}</h3>
   <p class="muted small" style="margin-top:6px">${T('Somam ao preço da consola. Inclui emuladores + front-end (ES-DE ou Cocoon). MicroSD Samsung Evo Plus.','Added to the console price. Includes emulators + front-end (ES-DE or Cocoon). Samsung Evo Plus microSD.')}</p>
   <div class="optgrid">${C.opcoes.map(o=>getOpt(o.id,null)).map(o=>`<div class="opt"><div class="l"><span class="k">${o.id}</span><b>${esc(optN(o))}</b><span class="pp">+${eur(o.p)}</span></div><span class="muted small">${esc(optT(o))}</span></div>`).join('')}</div>${shipHTML()}`}
@@ -1224,7 +1224,7 @@ function consolePage(c){
   <section class="chead">
     <div class="ph${phf(c)}">${photo(c,st.cor,'cph')}${c.tipo==='linux'&&!c.brevemente?`<img id="sdov" class="sdov${sdOut(st.cap)?' out':''}" src="${sdSrc(sdC(sdDef(st.cap,st.cap)))}" alt="">`:''}</div>
     <div>
-      <div class="eyebrow">${esc(brandT(c))} · ${c.tipo==='linux'?'Linux':'Android'}</div>
+      <div class="eyebrow">${esc(brandT(c))} · ${c.tipo==='linux'?'Linux':c.original?T('Original','Original'):'Android'}</div>
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
       ${c.promo&&!semStock(c)?`<p style="margin:0 0 8px"><span class="pill tag-promo">${T('Promoção','Sale')} −${eur(c.promo)}</span> <span class="muted small">${T('já descontado no preço · até esgotar o stock','already taken off the price · while stock lasts')}</span></p>`:''}
       ${c.brevemente?`<p class="pill soon" style="margin-top:10px">${T('Brevemente disponível','Coming soon')}</p><div><button type="button" class="avbtn" data-av="${c.id}">🔔 ${T('Avisa-me quando chegar','Notify me when it arrives')}</button></div>`:''}
@@ -1259,13 +1259,13 @@ const getOpt=(id,c)=>{const o=id==='0'?NONE:C.opcoes.find(x=>x.id===id)||NONE;co
 const baseN=k=>{const o=C.opcoes.find(x=>x.id===k);return o&&o.lista&&C.lists[o.lista]?C.lists[o.lista].n:0};
 function androidCfg(c,st){
   const v=c.variantes[st.v],o=getOpt(st.o,c);const l=o.lista?C.lists[o.lista]:null;
-  return `<div class="field"><div class="lab">${T('Sistema','System')}</div><div class="seg"><button class="on">Android<small>${T('memória interna','internal storage')}</small></button></div><p class="note">${esc(osNota('android'))}.</p></div>
+  return `<div class="field"><div class="lab">${T('Sistema','System')}</div>${c.original?`<div class="seg"><button class="on">${T('Original de fábrica','Factory original')}<small>${T('sem alterações','unchanged')}</small></button></div><p class="note">${T('Vendida tal como vem de fábrica, com o sistema, o cartão e os jogos originais.','Sold as it comes from the factory, with the original system, card and games.')}</p>`:`<div class="seg"><button class="on">Android<small>${T('memória interna','internal storage')}</small></button></div><p class="note">${esc(osNota('android'))}.</p>`}</div>
   ${c.variantes.length>1?`<div class="field"><div class="lab">${T('Versão','Version')}</div><div class="seg">${c.variantes.map((x,i)=>`<button data-v="${i}" class="${st.v===i?'on':''}">${esc(x.n)}<small>${eur(x.p)}</small></button>`).join('')}</div></div>`:''}
   ${colorsHTML(c,st)}
-  <div class="field"><div class="lab">${T('Opção de configuração','Setup option')}</div><div class="optgrid" style="margin-top:0">${[NONE,...C.opcoes].map(x=>getOpt(x.id,c)).map(x=>`<label class="opt ${st.o===x.id?'sel':''}" data-o="${x.id}"><div class="l"><span class="k">${x.id==='0'?'–':x.id}</span><b>${esc(optN(x))}</b><span class="pp">${x.p?'+'+eur(x.p):''}</span></div><span class="muted small">${esc(optT(x))}</span></label>`).join('')}</div></div>
+  <div class="field"><div class="lab">${T('Opção de configuração','Setup option')}</div><div class="optgrid" style="margin-top:0">${[NONE,...(c.original?[]:C.opcoes)].map(x=>getOpt(x.id,c)).map(x=>`<label class="opt ${st.o===x.id?'sel':''}" data-o="${x.id}"><div class="l"><span class="k">${x.id==='0'?'–':x.id}</span><b>${esc(optN(x))}</b><span class="pp">${x.p?'+'+eur(x.p):''}</span></div><span class="muted small">${esc(optT(x))}</span></label>`).join('')}</div></div>
   <div class="bigprice"><b>${eur(v.p+o.p+acsSum(c,st.ac)+(shipSel(c,st)?shipSel(c,st).p:0))}</b><span class="muted">${esc(c.name)}${v.n?' '+esc(v.n):''} ${eur(v.p)}${o.p?' + '+T('opção','option')+' '+o.id+' '+eur(o.p):''}${acsSum(c,st.ac)?' + '+T('acessórios','accessories')+' '+eur(acsSum(c,st.ac)):''}</span>${shipLine(c,st)}</div>
   <ul class="inc">${(o.id==='0'?[T('Consola nova, aberta apenas para controlo de qualidade','New console, opened only for quality control')]:(LANG==='pt'?C.inc_android:C.inc_android_en.map(x=>T('',x))).filter(x=>!(c&&c.sem_pelicula&&/pel[ií]cula|screen protector/i.test(x)))).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  ${porqueMini(c)}
+  ${c.original?'':porqueMini(c)}
   ${acsHTML(c,st.ac,st.acc)}
   ${portesBox(c,st,v.p+o.p+acsSum(c,st.ac))}
   ${l&&o.base?storeBox(l,'',o.cap):''}
@@ -1501,7 +1501,7 @@ function orderInit(){
     if(c.tipo==='linux'){D.innerHTML=`${incl}<div class="in"><label for="f_cap">${T('Cartão','Card')}</label><select id="f_cap">${SDC.map(d=>`<option value="${d.id}">${d.cap}GB · ${esc(d.n)} — ${eur(lp(c,d.id))}${sdOut(d.id)?' — '+T('esgotado (pré-reserva)','sold out (pre-order)'):''}</option>`).join('')}</select></div><div class="in"><label for="f_os">${T('Sistema','System')}</label><select id="f_os">${c.os.map(o=>`<option value="${o}">${esc(osName(o))}</option>`).join('')}</select></div>${cor}${acs}`;
       set('f_cap',ORDER.consola===c.id&&ORDER.cap?ORDER.cap:sdDef('128',CS[c.id]?.cap||'128'));set('f_os',ORDER.consola===c.id&&ORDER.os?ORDER.os:(CS[c.id]?.os||c.os[0]));if(!c.os.includes(F('f_os').value))F('f_os').value=c.os[0];if(!F('f_cap').value)F('f_cap').value='128'}
     else{D.innerHTML=`${c.variantes.length>1?`<div class="in"><label for="f_v">${T('Versão','Version')}</label><select id="f_v">${c.variantes.map((v,i)=>`<option value="${i}">${esc(v.n)} — ${eur(v.p)}</option>`).join('')}</select></div>`:''}${cor}
-      <div class="in full"><label>${T('Opção','Option')}</label><div class="optgrid" style="margin-top:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))">${[NONE,...C.opcoes].map(o=>getOpt(o.id,c)).map(o=>`<label class="opt"><input type="radio" name="f_o" value="${o.id}"><div class="l"><span class="k">${o.id==='0'?'–':o.id}</span><b>${esc(optN(o))}</b><span class="pp">${o.p?'+'+eur(o.p):''}</span></div><span class="muted small">${esc(optT(o))}</span></label>`).join('')}</div></div>${acs}`;
+      <div class="in full"><label>${T('Opção','Option')}</label><div class="optgrid" style="margin-top:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))">${[NONE,...(c.original?[]:C.opcoes)].map(o=>getOpt(o.id,c)).map(o=>`<label class="opt"><input type="radio" name="f_o" value="${o.id}"><div class="l"><span class="k">${o.id==='0'?'–':o.id}</span><b>${esc(optN(o))}</b><span class="pp">${o.p?'+'+eur(o.p):''}</span></div><span class="muted small">${esc(optT(o))}</span></label>`).join('')}</div></div>${acs}`;
       set('f_v',ORDER.consola===c.id?ORDER.v:(CS[c.id]?.v||0));const ov=ORDER.consola===c.id&&ORDER.o!=null?ORDER.o:(CS[c.id]?.o||'A');const r=f.querySelector(`input[name=f_o][value="${ov}"]`);if(r)r.checked=true}
     set('f_cor',ORDER.consola===c.id&&ORDER.cor?ORDER.cor:(CS[c.id]?.cor||''));games();phUpd();collect();shipOpts()};
   const games=()=>{const c=byId(F('f_c').value);const G=F('f_games');if(!c)return;
