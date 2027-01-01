@@ -1163,8 +1163,8 @@ const itemLines=(it,n)=>{if(it.ak){const r=accFind(it.ak);return [(n?n+'. ':'')+
 const SB={u:'https://fpbenmfxpttkjckrmenr.supabase.co',k:'sb_publishable_JcIq3iBCWdl7wsIJAWmwFw_O9ZSK76Q'};
 const rpc=(fn,body)=>fetch(SB.u+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.k,Authorization:'Bearer '+SB.k,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Erro '+r.status));return j});
 /* "Avisa-me quando chegar": guarda o contacto na app (alert_signup), sem pedido nem pagamento */
-function avOpen(id){const c=byId(id);if(!c)return;const st=CS[id]||{};const cor=c.brevemente?'':(st.cor&&corEsg(c,st.cor)?st.cor:(semStock(c)?(st.cor||''):''));const t0=Date.now();
-  const o=document.createElement('div');o.className='avm';o.innerHTML=`<form novalidate><h3>🔔 ${T('Avisa-me quando chegar','Notify me when it arrives')}</h3><p>${esc(c.name)}${cor?' · '+esc(corT(cor)):''}. ${T('Mandamos-te uma mensagem por WhatsApp quando tivermos stock. Não fazes pedido nem pagas nada agora.','We will send you a WhatsApp message when it is in stock. No order and nothing to pay now.')}</p>
+function avOpen(id){const c=byId(id);if(!c)return;const st=CS[id]||{};const vi=c.tipo==='android'&&c.variantes&&c.variantes.length>1?+(st.v||0):undefined;const cor=c.brevemente?'':(st.cor&&corEsg(c,st.cor,vi)?st.cor:(semStock(c)?(st.cor||''):''));const ver=!c.brevemente&&vi!=null&&(cor||semStock(c))?(c.variantes[vi]||{}).n||'':'';const t0=Date.now();
+  const o=document.createElement('div');o.className='avm';o.innerHTML=`<form novalidate><h3>🔔 ${T('Avisa-me quando chegar','Notify me when it arrives')}</h3><p>${esc(c.name)}${ver?' '+esc(ver):''}${cor?' · '+esc(corT(cor)):''}. ${T('Mandamos-te uma mensagem por WhatsApp quando tivermos stock. Não fazes pedido nem pagas nada agora.','We will send you a WhatsApp message when it is in stock. No order and nothing to pay now.')}</p>
   <label for="av_n">${T('Nome (opcional)','Name (optional)')}</label><input id="av_n" maxlength="60" autocomplete="name">
   <label for="av_t">${T('Telemóvel / WhatsApp','Mobile / WhatsApp')}</label><input id="av_t" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required>
   <input class="hp" id="av_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1173,9 +1173,9 @@ function avOpen(id){const c=byId(id);if(!c)return;const st=CS[id]||{};const cor=
   const close=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.no'))close()});
   f.addEventListener('submit',async e=>{e.preventDefault();const tel=o.querySelector('#av_t').value.replace(/[^0-9+]/g,'');if(!/^\+?[0-9]{9,15}$/.test(tel)){m.style.color='#fca5a5';m.textContent=T('Indica um telemóvel válido.','Enter a valid mobile number.');return}
     const b=f.querySelector('.ok');b.disabled=true;m.style.color='#ddd';m.textContent=T('A guardar…','Saving…');
-    try{const hp=o.querySelector('#av_hp').value;await rpc('alert_signup',{p:{site_id:c.id,color:cor,name:o.querySelector('#av_n').value.trim(),phone:tel,lang:LANG,hp:/https?:|www\./i.test(hp)?hp:'',elapsed:Date.now()-t0}});
+    try{const hp=o.querySelector('#av_hp').value;await rpc('alert_signup',{p:{site_id:c.id,color:cor,version:ver,name:o.querySelector('#av_n').value.trim(),phone:tel,lang:LANG,hp:/https?:|www\./i.test(hp)?hp:'',elapsed:Date.now()-t0}});
       f.innerHTML=`<h3>✓ ${T('Combinado!','Done!')}</h3><p>${T('Avisamos-te por WhatsApp assim que chegar.','We will let you know on WhatsApp as soon as it arrives.')}</p><div class="row"><button type="button" class="ok no">${T('Fechar','Close')}</button></div>`;
-      try{window.stEv&&stEv('avisa_me',{item_id:c.id,cor})}catch(err){}}
+      try{window.stEv&&stEv('avisa_me',{item_id:c.id,cor,versao:ver})}catch(err){}}
     catch(err){b.disabled=false;m.style.color='#fca5a5';m.textContent=(err&&err.message)||T('Não foi possível guardar. Fala connosco por WhatsApp.','Could not save. Message us on WhatsApp.')}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;e.preventDefault();avOpen(b.dataset.av)});
 let STK=null;
